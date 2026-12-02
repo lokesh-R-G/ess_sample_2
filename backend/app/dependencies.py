@@ -36,43 +36,30 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials | None = De
     for k, v in list(user.items()):
         if isinstance(v, ObjectId):
             user[k] = str(v)
-    # Fetch authoritative employee mapping
-    candidate_ids = set()
-    if emp_id:
-        candidate_ids.add(str(emp_id))
-    if user.get("employeeCode"):
-        candidate_ids.add(str(user["employeeCode"]))
-    if user.get("employeeId"):
-        candidate_ids.add(str(user["employeeId"]))
-    if payload.get("employeeCode"):
-        candidate_ids.add(str(payload["employeeCode"]))
-    if payload.get("employeeId"):
-        candidate_ids.add(str(payload["employeeId"]))
+    # Fetch authoritative employee mapping using canonical employeeId first
+    canonical_emp_id = user.get("employeeId") or payload.get("employeeId")
+    employee = None
+    if canonical_emp_id:
+        employee = await db.employees.find_one({"employeeId": str(canonical_emp_id)})
 
-    # Pass 1: Resolve directly linked employee documents
-    emp_clauses = []
-    for cid in candidate_ids:
-        emp_clauses.extend([{"employeeCode": cid}, {"empId": cid}, {"employeeId": cid}])
+    if not employee:
+        # Fallback to emp_id / employeeCode only when canonical employeeId is absent
+        fallback_code = user.get("employeeCode") or payload.get("employeeCode") or emp_id
+        if fallback_code:
+            candidates = await db.employees.find({
+                "$or": [{"employeeId": str(fallback_code)}, {"empId": str(fallback_code)}, {"employeeCode": str(fallback_code)}]
+            }).to_list(10)
+            if len(candidates) == 1:
+                employee = candidates[0]
+            elif len(candidates) > 1:
+                # Prefer exact employeeId or empId match over employeeCode
+                for c in candidates:
+                    if str(c.get("employeeId") or "") == str(fallback_code) or str(c.get("empId") or "") == str(fallback_code):
+                        employee = c
+                        break
+                if not employee:
+                    employee = candidates[0]
 
-    matched_emps = await db.employees.find({"$or": emp_clauses}).to_list(10) if emp_clauses else []
-    for me in matched_emps:
-        if me.get("employeeId"):
-            candidate_ids.add(str(me["employeeId"]))
-        if me.get("employeeCode"):
-            candidate_ids.add(str(me["employeeCode"]))
-
-    # Pass 2: Secondary resolution across expanded candidates (handles legacy multi-hop codes)
-    pass2_clauses = []
-    for cid in candidate_ids:
-        pass2_clauses.extend([{"employeeCode": cid}, {"empId": cid}, {"employeeId": cid}])
-    matched_emps2 = await db.employees.find({"$or": pass2_clauses}).to_list(10) if pass2_clauses else []
-    for me in matched_emps2:
-        if me.get("employeeId"):
-            candidate_ids.add(str(me["employeeId"]))
-        if me.get("employeeCode"):
-            candidate_ids.add(str(me["employeeCode"]))
-
-    employee = matched_emps[0] if matched_emps else (matched_emps2[0] if matched_emps2 else None)
     if employee:
         user["employeeId"] = employee.get("employeeId") or user.get("employeeId") or payload.get("employeeId")
         user["employeeCode"] = employee.get("employeeCode") or user.get("employeeCode") or emp_id
@@ -80,18 +67,20 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials | None = De
         user.setdefault("employeeId", payload.get("employeeId"))
         user.setdefault("employeeCode", payload.get("employeeCode"))
 
-    # Fetch authoritative employment history data for branch and company
-    emp_hist = await db.employee_employment_histories.find_one({
-        "employeeId": {"$in": list(candidate_ids)},
-        "isCurrent": True,
-        "deletedAt": None
-    })
-    if not emp_hist:
-        # Fallback to most recent employment history if isCurrent is not explicitly set
+    # Fetch authoritative employment history data strictly by canonical employeeId
+    hist_emp_id = user.get("employeeId")
+    emp_hist = None
+    if hist_emp_id:
         emp_hist = await db.employee_employment_histories.find_one({
-            "employeeId": {"$in": list(candidate_ids)},
+            "employeeId": str(hist_emp_id),
+            "isCurrent": True,
             "deletedAt": None
         })
+        if not emp_hist:
+            emp_hist = await db.employee_employment_histories.find_one({
+                "employeeId": str(hist_emp_id),
+                "deletedAt": None
+            })
 
     if emp_hist:
         user["branchId"] = str(emp_hist["branchId"]) if emp_hist.get("branchId") else None

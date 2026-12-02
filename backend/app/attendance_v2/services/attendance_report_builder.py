@@ -62,6 +62,18 @@ class AttendanceReportBuilder:
                 "employees": []
             }
 
+        # Deduplicate employees by canonical employeeId so each canonical employee appears once
+        deduped_employees = []
+        seen_emp_ids = set()
+        for emp in employees:
+            eid = str(emp.get("employeeId") or "")
+            if eid and eid in seen_emp_ids:
+                continue
+            if eid:
+                seen_emp_ids.add(eid)
+            deduped_employees.append(emp)
+        employees = deduped_employees
+
         emp_ids = [str(e.get("employeeId")) for e in employees if e.get("employeeId")]
         emp_codes = [str(e.get("employeeCode")) for e in employees if e.get("employeeCode")]
 
@@ -158,12 +170,19 @@ class AttendanceReportBuilder:
         })
         
         # Group attendance by employeeId and date
-        # Map employeeCode to employeeId
-        code_to_empid = {}
+        # Map unique employeeCode to employeeId; exclude ambiguous codes shared by multiple employeeIds
+        code_to_empids: Dict[str, set] = {}
         for emp in employees:
-            e_id = str(emp.get("employeeId"))
-            e_code = str(emp.get("employeeCode"))
-            code_to_empid[e_code] = e_id
+            e_id = str(emp.get("employeeId") or "")
+            e_code = str(emp.get("employeeCode") or "")
+            if e_code and e_id:
+                code_to_empids.setdefault(e_code, set()).add(e_id)
+
+        code_to_empid = {}
+        for e_code, eids in code_to_empids.items():
+            if len(eids) == 1:
+                code_to_empid[e_code] = next(iter(eids))
+        for e_id in emp_ids:
             code_to_empid[e_id] = e_id
 
         att_by_emp_date: Dict[str, Dict[str, Dict[str, Any]]] = {e_id: {} for e_id in emp_ids}
@@ -319,6 +338,7 @@ class AttendanceReportBuilder:
                     "ledgerDeducted": None,
                     "ledgerAllocated": 0.0,
                     "lopDays": 0.0,
+                    "lopHours": 0.0,
                     "lopReason": None
                 }
 
@@ -353,6 +373,7 @@ class AttendanceReportBuilder:
                         total_date_lop_days = att_lop_hours / exp_hours if att_lop_hours > 0 else 1.0
 
                     row["lopDays"] = total_date_lop_days
+                    row["lopHours"] = att_lop_hours
                     row["lopReason"] = att_lop_reason
 
                     summary["lopDays"] += total_date_lop_days

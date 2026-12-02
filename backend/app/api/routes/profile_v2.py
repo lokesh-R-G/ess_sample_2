@@ -53,23 +53,15 @@ async def get_my_profile(current_user=Depends(get_current_user)):
             raise HTTPException(status_code=400, detail="Could not resolve employee UUID")
         employee = {"employeeId": emp_uuid, "employeeCode": emp_code}
         
-    personal = await db.employee_personals.find_one({
-        "$or": [{"employeeId": emp_uuid}, {"employeeCode": emp_code}] if emp_code else {"employeeId": emp_uuid}
-    }) or {}
-    contact = await db.employee_contacts.find_one({
-        "$or": [{"employeeId": emp_uuid}, {"employeeCode": emp_code}] if emp_code else {"employeeId": emp_uuid}
-    }) or {}
-    address = await db.employee_addresses.find_one({
-        "$or": [{"employeeId": emp_uuid}, {"employeeCode": emp_code}] if emp_code else {"employeeId": emp_uuid}
-    }) or {}
-    bank = await db.employee_bank_accounts.find_one({
-        "$or": [{"employeeId": emp_uuid}, {"employeeCode": emp_code}] if emp_code else {"employeeId": emp_uuid}
-    }) or {}
+    personal = await db.employee_personals.find_one({"employeeId": emp_uuid}) or {}
+    contact = await db.employee_contacts.find_one({"employeeId": emp_uuid}) or {}
+    address = await db.employee_addresses.find_one({"employeeId": emp_uuid}) or {}
+    bank = await db.employee_bank_accounts.find_one({"employeeId": emp_uuid}) or {}
     
     # Fetch authoritative employment history:
     # First check current record (isCurrent: True, deletedAt: None), fallback to latest Active, then latest by effectiveFrom
     emp_history_query = {
-        "$or": [{"employeeId": emp_uuid}, {"employeeCode": emp_code}] if emp_code else {"employeeId": emp_uuid},
+        "employeeId": emp_uuid,
         "deletedAt": None
     }
     

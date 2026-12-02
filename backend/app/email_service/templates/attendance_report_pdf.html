@@ -221,8 +221,9 @@
                 <th width="7%">Approval</th>
                 <th width="12%">Approved By</th>
                 <th width="7%">Ledger</th>
-                <th width="6%">LOP Days</th>
-                <th width="13%">LOP Reason</th>
+                <th width="5%">LOP Days</th>
+                <th width="5%">LOP Hrs</th>
+                <th width="12%">LOP Reason</th>
             </tr>
         </thead>
         <tbody>
@@ -264,6 +265,13 @@
                 <td>
                     {% if row.lopDays and row.lopDays > 0 %}
                     <span class="tag-lop">{{ "%.1f"|format(row.lopDays) }}</span>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.lopHours and row.lopHours > 0 %}
+                    <span class="tag-lop">{{ "%.1f"|format(row.lopHours) }}</span>
                     {% else %}
                     -
                     {% endif %}
