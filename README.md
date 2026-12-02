@@ -80,9 +80,11 @@ flowchart TD
    # Terminal 1 (Backend)
    cd backend
    python -m uvicorn app.main:app --reload
+   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
    
    # Terminal 2 (Frontend)
    npm run dev
+   npm run dev -- --host 0.0.0.0 --port 5173
    ```
 5. **Login**
    Go to `http://localhost:5173` and login with Employee Code: `0001` and Password: `Admin@123`.
