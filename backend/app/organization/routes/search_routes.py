@@ -1,7 +1,7 @@
 from typing import Optional, Dict
 from fastapi import APIRouter, Depends, Query, HTTPException
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
@@ -26,7 +26,7 @@ async def global_search(
     limit: int = Query(10, ge=1, le=100),
     status: Optional[str] = Query(None, description="Optional status filter"),
     db = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.read"))
 ):
     if entity not in ENTITY_REGISTRY:
         raise HTTPException(status_code=400, detail=f"Invalid entity: {entity}. Supported entities: {list(ENTITY_REGISTRY.keys())}")

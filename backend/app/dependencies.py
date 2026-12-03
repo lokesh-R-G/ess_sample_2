@@ -31,6 +31,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials | None = De
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if not user.get("isActive", True) or user.get("status") == "inactive":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive. Access denied.")
+    if int(payload.get("tokenVersion", 0)) != int(user.get("tokenVersion", 0)):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired or revoked. Please login again.")
     # remove internal _id and convert ObjectId fields to strings for JSON serialization
     user.pop("_id", None)
     for k, v in list(user.items()):
@@ -86,7 +88,14 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials | None = De
         user["branchId"] = str(emp_hist["branchId"]) if emp_hist.get("branchId") else None
         user["companyId"] = str(emp_hist["companyId"]) if emp_hist.get("companyId") else None
         user["managerId"] = str(emp_hist["managerId"]) if emp_hist.get("managerId") else None
-        
+
+    emp_status = str(
+        (emp_hist.get("employmentStatus") if emp_hist else None)
+        or (employee.get("employmentStatus") if employee else None)
+        or ""
+    ).strip().lower()
+    user["isTerminated"] = emp_status in {"terminated", "resigned", "exited", "separated"}
+
     return user
 
 

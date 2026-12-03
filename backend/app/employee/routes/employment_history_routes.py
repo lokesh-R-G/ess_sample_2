@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.employee.controllers.employment_history_controller import EmploymentHistoryController
 from app.employee.schemas.employment_history import EmploymentHistoryCreate, EmploymentHistoryUpdate, EmploymentHistoryResponse
 
@@ -11,7 +11,7 @@ def get_controller(db = Depends(get_database)) -> EmploymentHistoryController:
     return EmploymentHistoryController(db)
 
 @router.post("/", response_model=EmploymentHistoryResponse)
-async def create(data: EmploymentHistoryCreate, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def create(data: EmploymentHistoryCreate, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(require_permission("employee.manage"))):
     return await controller.create(data, user.get("empId"))
 
 @router.get("/")
@@ -22,7 +22,7 @@ async def get_all(
     employeeId: Optional[str] = None,
     status: Optional[str] = None,
     controller: EmploymentHistoryController = Depends(get_controller),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("employee.read"))
 ):
     query = {}
     if employeeId: query["employeeId"] = employeeId
@@ -30,13 +30,13 @@ async def get_all(
     return await controller.get_all(query, skip, limit, search)
 
 @router.get("/{id}", response_model=EmploymentHistoryResponse)
-async def get_by_id(id: str, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def get_by_id(id: str, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(require_permission("employee.read"))):
     return await controller.get_by_id(id)
 
 @router.put("/{id}", response_model=EmploymentHistoryResponse)
-async def update(id: str, data: EmploymentHistoryUpdate, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def update(id: str, data: EmploymentHistoryUpdate, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(require_permission("employee.manage"))):
     return await controller.update(id, data, user.get("empId"))
 
 @router.delete("/{id}")
-async def delete(id: str, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def delete(id: str, controller: EmploymentHistoryController = Depends(get_controller), user: dict = Depends(require_permission("employee.manage"))):
     return await controller.delete(id, user.get("empId"))

@@ -11,7 +11,7 @@ def get_controller(db = Depends(get_database)) -> BranchController:
     return BranchController(db)
 
 @router.post("/", response_model=BranchResponse)
-async def create(data: BranchCreate, controller: BranchController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def create(data: BranchCreate, controller: BranchController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.create(data, user.get("empId"))
 
 from app.rbac.context_providers import query_company_context
@@ -34,13 +34,13 @@ async def get_all(
     return await controller.get_all(query, skip, limit, search)
 
 @router.get("/{id}", response_model=BranchResponse)
-async def get_by_id(id: str, controller: BranchController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def get_by_id(id: str, controller: BranchController = Depends(get_controller), user: dict = Depends(require_permission("organization.read"))):
     return await controller.get_by_id(id)
 
 @router.put("/{id}", response_model=BranchResponse)
-async def update(id: str, data: BranchUpdate, controller: BranchController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def update(id: str, data: BranchUpdate, controller: BranchController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.update(id, data, user.get("empId"))
 
 @router.delete("/{id}")
-async def delete(id: str, controller: BranchController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def delete(id: str, controller: BranchController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.delete(id, user.get("empId"))

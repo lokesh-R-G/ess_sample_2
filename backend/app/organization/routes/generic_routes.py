@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import BaseModel
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.organization.repositories.base_repository import BaseRepository
 from datetime import datetime, timezone
 
@@ -47,7 +47,7 @@ def create_generic_router(
         return GenericService(db, collection_name, model_class)
 
     @router.post("/", response_model=response_schema)
-    async def create(data: create_schema, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+    async def create(data: create_schema, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage"))):
         return await service.create(data, user.get("empId"))
 
     @router.get("/")
@@ -58,7 +58,7 @@ def create_generic_router(
         companyId: Optional[str] = None,
         status: Optional[str] = None,
         service: GenericService = Depends(get_service),
-        user: dict = Depends(get_current_user)
+        user: dict = Depends(require_permission("organization.read"))
     ):
         query = {}
         if companyId: query["companyId"] = companyId
@@ -66,19 +66,19 @@ def create_generic_router(
         return await service.get_all(query, skip, limit, search, search_fields)
 
     @router.get("/{id}", response_model=response_schema)
-    async def get_by_id(id: str, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+    async def get_by_id(id: str, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.read"))):
         doc = await service.get_by_id(id)
         if not doc: raise HTTPException(status_code=404, detail=f"{tag} not found")
         return doc
 
     @router.put("/{id}", response_model=response_schema)
-    async def update(id: str, data: update_schema, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+    async def update(id: str, data: update_schema, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage"))):
         doc = await service.update(id, data, user.get("empId"))
         if not doc: raise HTTPException(status_code=404, detail=f"{tag} not found")
         return doc
 
     @router.delete("/{id}")
-    async def delete(id: str, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+    async def delete(id: str, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage"))):
         success = await service.delete(id, user.get("empId"))
         if not success: raise HTTPException(status_code=404, detail=f"{tag} not found")
         return {"message": f"{tag} archived successfully"}

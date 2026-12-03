@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.salary.controllers.pay_group_controller import PayGroupController
 from app.salary.schemas.pay_group import PayGroupCreate, PayGroupUpdate, PayGroupResponse
 
@@ -11,7 +11,7 @@ def get_controller(db = Depends(get_database)) -> PayGroupController:
     return PayGroupController(db)
 
 @router.post("/", response_model=PayGroupResponse)
-async def create(data: PayGroupCreate, controller: PayGroupController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def create(data: PayGroupCreate, controller: PayGroupController = Depends(get_controller), user: dict = Depends(require_permission("payroll.salary.manage"))):
     return await controller.create(data, user.get("empId"))
 
 @router.get("/")
@@ -22,7 +22,7 @@ async def get_all(
     name: Optional[str] = None,
     status: Optional[str] = None,
     controller: PayGroupController = Depends(get_controller),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("payroll.salary.read"))
 ):
     query = {}
     if name: query["name"] = name
@@ -30,13 +30,13 @@ async def get_all(
     return await controller.get_all(query, skip, limit, search)
 
 @router.get("/{id}", response_model=PayGroupResponse)
-async def get_by_id(id: str, controller: PayGroupController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def get_by_id(id: str, controller: PayGroupController = Depends(get_controller), user: dict = Depends(require_permission("payroll.salary.read"))):
     return await controller.get_by_id(id)
 
 @router.put("/{id}", response_model=PayGroupResponse)
-async def update(id: str, data: PayGroupUpdate, controller: PayGroupController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def update(id: str, data: PayGroupUpdate, controller: PayGroupController = Depends(get_controller), user: dict = Depends(require_permission("payroll.salary.manage"))):
     return await controller.update(id, data, user.get("empId"))
 
 @router.delete("/{id}")
-async def delete(id: str, controller: PayGroupController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def delete(id: str, controller: PayGroupController = Depends(get_controller), user: dict = Depends(require_permission("payroll.salary.manage"))):
     return await controller.delete(id, user.get("empId"))

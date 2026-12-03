@@ -44,6 +44,7 @@ async def login(payload: LoginRequest):
             "companyId": user_view.get("companyId"),
             "branchId": user_view.get("branchId"),
             "firstLogin": user_view["firstLogin"],
+            "tokenVersion": int(user.get("tokenVersion", 0)),
         },
         expires_delta=timedelta(minutes=settings.jwt_expire_minutes),
     )
@@ -75,12 +76,30 @@ async def me(current_user=Depends(get_current_user)):
     if role_id:
         from app.rbac.engine import _load_role_permissions
         role_perms = await _load_role_permissions(role_id)
-        # Format as a dictionary: { "permission.id": ["SCOPE_A", "SCOPE_B"] }
-        user_data["permissions"] = {
-            p["permissionId"]: p.get("scopes", [])
-            for p in role_perms
-        }
+        if user_data.get("isTerminated"):
+            user_data["permissions"] = {
+                p["permissionId"]: ["SELF"]
+                for p in role_perms
+                if (p["permissionId"].endswith(".read") or p["permissionId"].endswith(".view"))
+                and "SELF" in [s.upper() for s in p.get("scopes", [])]
+            }
+        else:
+            # Format as a dictionary: { "permission.id": ["SCOPE_A", "SCOPE_B"] }
+            user_data["permissions"] = {
+                p["permissionId"]: p.get("scopes", [])
+                for p in role_perms
+            }
     else:
         user_data["permissions"] = {}
         
     return UserResponse(**user_data)
+
+
+@router.post("/logout/")
+async def logout(current_user=Depends(get_current_user)):
+    db = get_database()
+    await db.users.update_one(
+        {"empId": current_user["empId"]},
+        {"$inc": {"tokenVersion": 1}},
+    )
+    return {"message": "Logged out successfully"}

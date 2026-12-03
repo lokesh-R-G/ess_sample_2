@@ -18,39 +18,111 @@ ROLES: List[Dict[str, Any]] = [
     {"roleId": "super_admin", "name": "Super Admin", "description": "Super administrator", "scope": "GLOBAL"},
 ]
 
-# Permissions that a role must NOT receive (dash entries). Currently only Accounts has exclusions.
-EXCLUDED_PERMISSIONS: Dict[str, List[str]] = {
-    "accounts": [
-        "payroll.calculate",
-        "payroll.publish",
-        "payroll.cycle.manage",
-        "payroll.salary.manage",
-    ]
-}
-
-# Additional permissions excluded for accounts as per approved matrix
-ACCOUNTS_EXCLUDED_PERMISSIONS: set = {
-    "employee.read",
-    "employee.manage",
-    "leave.read",
-    "leave.apply",
-    "leave.manage",
-    "leave.approve",
-    "organization.read",
-    "organization.manage",
-    "policy.attendance.manage",
-    "policy.leave.manage",
-    "policy.reimbursement.manage",
-    "policy.weekly_off.manage",
-    "policy.shift.manage",
-    "workflow.read",
-    "workflow.manage",
-    "workflow.approve",
-    "essl.sync",
-    "essl.recovery_sync",
-    "attendance.sync",
-    "scheduler.configure",
-    "payroll.salary.manage",
+# Explicit per-role permission matrix (source of truth)
+ROLE_PERMISSION_MATRIX: Dict[str, Dict[str, List[str]]] = {
+    "employee": {
+        "employee.read": ["SELF"],
+        "attendance.read": ["SELF"],
+        "leave.read": ["SELF"],
+        "leave.apply": ["SELF"],
+        "reimbursement.read": ["SELF"],
+        "reimbursement.create": ["SELF"],
+        "payroll.read": ["SELF"],
+        "payroll.salary.read": ["SELF"],
+        "payroll.pf.read": ["SELF"],
+        "payroll.esi.read": ["SELF"],
+    },
+    "manager": {
+        "employee.read": ["SELF", "TEAM"],
+        "attendance.read": ["SELF", "TEAM"],
+        "leave.read": ["SELF", "TEAM"],
+        "leave.apply": ["SELF"],
+        "reimbursement.read": ["SELF", "TEAM"],
+        "reimbursement.create": ["SELF"],
+        "payroll.read": ["SELF"],
+        "payroll.salary.read": ["SELF"],
+        "payroll.pf.read": ["SELF"],
+        "payroll.esi.read": ["SELF"],
+        "organization.read": ["COMPANY"],
+    },
+    "hr": {
+        "employee.read": ["GLOBAL"],
+        "employee.manage": ["GLOBAL"],
+        "payroll.read": ["GLOBAL"],
+        "payroll.salary.read": ["GLOBAL"],
+        "payroll.salary.manage": ["GLOBAL"],
+        "payroll.pf.read": ["GLOBAL"],
+        "payroll.esi.read": ["GLOBAL"],
+        "attendance.read": ["GLOBAL"],
+        "organization.read": ["GLOBAL"],
+        "leave.read": ["SELF"],
+        "leave.apply": ["SELF"],
+        "reimbursement.read": ["SELF"],
+        "reimbursement.create": ["SELF"],
+    },
+    "admin": {
+        "organization.read": ["GLOBAL"],
+        "organization.manage": ["GLOBAL"],
+        "attendance.read": ["GLOBAL"],
+        "attendance.manage": ["GLOBAL"],
+        "attendance.sync": ["GLOBAL"],
+        "essl.sync": ["GLOBAL"],
+        "essl.recovery_sync": ["GLOBAL"],
+        "essl_machine.view": ["GLOBAL"],
+        "essl_machine.manage": ["GLOBAL"],
+        "policy.attendance.manage": ["GLOBAL"],
+        "policy.leave.manage": ["GLOBAL"],
+        "policy.reimbursement.manage": ["GLOBAL"],
+        "policy.weekly_off.manage": ["GLOBAL"],
+        "policy.shift.manage": ["GLOBAL"],
+        "scheduler.configure": ["GLOBAL"],
+        "employee.read": ["GLOBAL"],
+        "leave.read": ["SELF"],
+        "leave.apply": ["SELF"],
+        "reimbursement.read": ["SELF"],
+        "reimbursement.create": ["SELF"],
+        "payroll.read": ["SELF"],
+        "payroll.salary.read": ["SELF"],
+        "payroll.pf.read": ["SELF"],
+        "payroll.esi.read": ["SELF"],
+    },
+    "accounts": {
+        "payroll.read": ["COMPANY"],
+        "payroll.branch_summary.read": ["COMPANY"],
+        "payroll.cycle.read": ["COMPANY"],
+        "reimbursement.read": ["COMPANY"],
+        "reimbursement.manage": ["COMPANY"],
+        "organization.read": ["COMPANY"],
+        "employee.read": ["SELF"],
+        "attendance.read": ["SELF"],
+        "leave.read": ["SELF"],
+        "leave.apply": ["SELF"],
+        "reimbursement.create": ["SELF"],
+        "payroll.salary.read": ["SELF"],
+        "payroll.pf.read": ["SELF"],
+        "payroll.esi.read": ["SELF"],
+    },
+    "accounts_md": {
+        "payroll.read": ["GLOBAL"],
+        "payroll.cycle.read": ["GLOBAL"],
+        "payroll.cycle.manage": ["GLOBAL"],
+        "payroll.calculate": ["GLOBAL"],
+        "payroll.publish": ["GLOBAL"],
+        "payroll.branch_summary.read": ["GLOBAL"],
+        "payroll.pf.read": ["GLOBAL"],
+        "payroll.esi.read": ["GLOBAL"],
+        "organization.read": ["GLOBAL"],
+        "employee.read": ["SELF"],
+        "attendance.read": ["SELF"],
+        "leave.read": ["SELF"],
+        "leave.apply": ["SELF"],
+        "reimbursement.read": ["SELF"],
+        "reimbursement.create": ["SELF"],
+        "payroll.salary.read": ["SELF"],
+    },
+    "super_admin": {
+        perm["permissionId"]: ["GLOBAL"] for perm in CANONICAL_PERMISSIONS
+    },
 }
 
 
@@ -87,35 +159,19 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
             created_roles += 1
         # No update of existing role to keep idempotency.
 
-    # Seed role_permission mappings
+    # Seed role_permission mappings from ROLE_PERMISSION_MATRIX
     for role in ROLES:
         role_id = role["roleId"]
-        base_scope = role["scope"]
-        for perm in CANONICAL_PERMISSIONS:
-            perm_id = perm["permissionId"]
-            # Skip excluded permissions for this role
-            if role_id in EXCLUDED_PERMISSIONS and perm_id in EXCLUDED_PERMISSIONS[role_id]:
-                continue
-            # Accounts role specific filter for allowed modules and excluded permissions
-            if role_id == "accounts":
-                allowed_modules = {"attendance", "reimbursement", "payroll"}
-                if perm.get("module") not in allowed_modules or perm_id in ACCOUNTS_EXCLUDED_PERMISSIONS:
-                    continue
-            
-            # Determine scopes
-            scopes = [base_scope]
-            if role_id == "manager":
-                manager_self_and_team = {
-                    "attendance.read", "attendance.manage",
-                    "leave.read", "leave.apply", "leave.approve",
-                    "reimbursement.read", "reimbursement.create", "reimbursement.approve",
-                    "employee.read", "payroll.salary.read", "payroll.pf.read", "payroll.esi.read"
-                }
-                if perm_id in manager_self_and_team:
-                    scopes = ["SELF", "TEAM"]
-                elif perm_id == "organization.read":
-                    scopes = ["COMPANY"]
+        role_matrix = ROLE_PERMISSION_MATRIX.get(role_id, {})
+        allowed_perm_ids = set(role_matrix.keys())
 
+        # Remove any stale permissions not in the approved matrix
+        await db.role_permissions.delete_many({
+            "roleId": role_id,
+            "permissionId": {"$nin": list(allowed_perm_ids)},
+        })
+
+        for perm_id, scopes in role_matrix.items():
             now = datetime.utcnow()
             mapping_doc = {
                 "roleId": role_id,
@@ -134,7 +190,6 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
             if not existing:
                 await db.role_permissions.insert_one(mapping_doc)
                 created_mappings += 1
-                # History entry for ADD
                 history_doc = {
                     "roleId": role_id,
                     "permissionId": perm_id,
@@ -150,6 +205,11 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
                 }
                 await db.role_permission_history.insert_one(history_doc)
                 added_history += 1
+            elif existing.get("scopes") != scopes or not existing.get("isActive", True):
+                await db.role_permissions.update_one(
+                    {"_id": existing["_id"]},
+                    {"$set": {"scopes": scopes, "isActive": True, "updatedAt": now}},
+                )
             else:
                 # If scope differs, treat as UPDATE
                 existing_scopes = existing.get("scopes", [])

@@ -54,6 +54,15 @@ async def authorize(user: dict, permission_code: str, resource_context: Dict[str
     if not role_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Missing roleId")
 
+    is_terminated = bool(user.get("isTerminated"))
+    if is_terminated:
+        is_read_perm = permission_code.endswith(".read") or permission_code.endswith(".view")
+        if not is_read_perm:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Terminated employees have read-only access to their own records",
+            )
+
     perms = await _load_role_permissions(role_id)
     # Find the permission entry for the requested code
     perm_entry = next((p for p in perms if p.get("permissionId") == permission_code), None)
@@ -64,6 +73,9 @@ async def authorize(user: dict, permission_code: str, resource_context: Dict[str
     scopes = perm_entry.get("scopes", [])
     if not scopes and "scope" in perm_entry:
         scopes = [perm_entry.get("scope")]
+
+    if is_terminated:
+        scopes = ["SELF"] if "SELF" in [s.upper() for s in scopes] else []
         
     rc = resource_context or {}
     

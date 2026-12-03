@@ -4,7 +4,7 @@ from bson import ObjectId
 from typing import Optional
 
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.domain_models import SalaryComponent
 from app.organization.schemas.salary_component import SalaryComponentCreate, SalaryComponentUpdate, SalaryComponentResponse
 from app.organization.routes.generic_routes import GenericService
@@ -65,7 +65,7 @@ async def validate_salary_component(data_dict: dict, db: AsyncIOMotorDatabase, e
                 current_ref = None
 
 @router.post("/", response_model=SalaryComponentResponse)
-async def create_component(data: SalaryComponentCreate, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user), db: AsyncIOMotorDatabase = Depends(get_database)):
+async def create_component(data: SalaryComponentCreate, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage")), db: AsyncIOMotorDatabase = Depends(get_database)):
     data_dict = data.model_dump(exclude_unset=True)
     await validate_salary_component(data_dict, db)
     return await service.create(data, user.get("empId"))
@@ -79,7 +79,7 @@ async def get_components(
     status: Optional[str] = None,
     inputMode: Optional[str] = None,
     service: GenericService = Depends(get_service),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.read"))
 ):
     query = {}
     if companyId: query["companyId"] = companyId
@@ -88,13 +88,13 @@ async def get_components(
     return await service.get_all(query, skip, limit, search, ["name"])
 
 @router.get("/{id}", response_model=SalaryComponentResponse)
-async def get_component(id: str, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+async def get_component(id: str, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.read"))):
     doc = await service.get_by_id(id)
     if not doc: raise HTTPException(status_code=404, detail="Salary Component not found")
     return doc
 
 @router.put("/{id}", response_model=SalaryComponentResponse)
-async def update_component(id: str, data: SalaryComponentUpdate, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user), db: AsyncIOMotorDatabase = Depends(get_database)):
+async def update_component(id: str, data: SalaryComponentUpdate, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage")), db: AsyncIOMotorDatabase = Depends(get_database)):
     if not ObjectId.is_valid(id):
         raise HTTPException(status_code=400, detail="Invalid component ID")
         
@@ -114,7 +114,7 @@ async def update_component(id: str, data: SalaryComponentUpdate, service: Generi
     return doc
 
 @router.delete("/{id}")
-async def delete_component(id: str, service: GenericService = Depends(get_service), user: dict = Depends(get_current_user)):
+async def delete_component(id: str, service: GenericService = Depends(get_service), user: dict = Depends(require_permission("organization.manage"))):
     success = await service.delete(id, user.get("empId"))
     if not success: raise HTTPException(status_code=404, detail="Salary Component not found")
     return {"message": "Salary Component archived successfully"}

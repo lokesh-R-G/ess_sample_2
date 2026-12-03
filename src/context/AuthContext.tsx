@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { getStoredUser } from '../lib/api';
+import { clearAuthStorage, getStoredUser } from '../lib/api';
 import { getCurrentUser, login as apiLogin, logout as apiLogout, UserProfile, changePassword as apiChangePassword } from '../services/authService';
 
 interface AuthContextValue {
@@ -25,7 +25,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const currentUser = await getCurrentUser();
         setUser(currentUser);
       } catch {
-        setUser(getStoredUser<UserProfile>());
+        clearAuthStorage();
+        setUser(null);
       } finally {
         setTokenReady(true);
       }
@@ -61,8 +62,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(refreshedUser);
     },
     logout: () => {
-      apiLogout();
+      void apiLogout();
       setUser(null);
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     },
     refreshUser: async () => {
       const refreshedUser = await getCurrentUser();

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from app.dependencies import require_permission
 from pydantic import BaseModel
 from typing import Optional
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -29,7 +30,11 @@ def serialize_mongo(obj):
         return str(obj)
     return obj
 
-router = APIRouter(prefix="/calculate-preview", tags=["Payroll Engine Preview"])
+router = APIRouter(
+    prefix="/calculate-preview",
+    tags=["Payroll Engine Preview"],
+    dependencies=[Depends(require_permission("payroll.salary.read"))],
+)
 
 class PreviewRequest(BaseModel):
     salaryStructureId: str

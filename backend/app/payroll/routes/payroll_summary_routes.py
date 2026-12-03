@@ -1,5 +1,11 @@
-from fastapi import APIRouter
-router = APIRouter(prefix="/payrollSummary", tags=["PayrollSummary"])
+from fastapi import APIRouter, Depends
+from app.dependencies import require_permission
+
+router = APIRouter(
+    prefix="/payrollSummary",
+    tags=["PayrollSummary"],
+    dependencies=[Depends(require_permission("payroll.read"))],
+)
 
 @router.post("/")
 async def execute_business_action():

@@ -1,7 +1,8 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
+from app.rbac.context_providers import query_company_context
 from app.organization.controllers.company_controller import CompanyController
 from app.organization.schemas.company import CompanyCreate, CompanyUpdate, CompanyResponse
 
@@ -11,7 +12,7 @@ def get_controller(db = Depends(get_database)) -> CompanyController:
     return CompanyController(db)
 
 @router.post("/", response_model=CompanyResponse)
-async def create(data: CompanyCreate, controller: CompanyController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def create(data: CompanyCreate, controller: CompanyController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.create(data, user.get("empId"))
 
 @router.get("/")
@@ -22,7 +23,7 @@ async def get_all(
     companyId: Optional[str] = None,
     status: Optional[str] = None,
     controller: CompanyController = Depends(get_controller),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.read", resource_context_provider=query_company_context))
 ):
     query = {}
     if companyId: query["companyId"] = companyId
@@ -30,13 +31,13 @@ async def get_all(
     return await controller.get_all(query, skip, limit, search)
 
 @router.get("/{id}", response_model=CompanyResponse)
-async def get_by_id(id: str, controller: CompanyController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def get_by_id(id: str, controller: CompanyController = Depends(get_controller), user: dict = Depends(require_permission("organization.read"))):
     return await controller.get_by_id(id)
 
 @router.put("/{id}", response_model=CompanyResponse)
-async def update(id: str, data: CompanyUpdate, controller: CompanyController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def update(id: str, data: CompanyUpdate, controller: CompanyController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.update(id, data, user.get("empId"))
 
 @router.delete("/{id}")
-async def delete(id: str, controller: CompanyController = Depends(get_controller), user: dict = Depends(get_current_user)):
+async def delete(id: str, controller: CompanyController = Depends(get_controller), user: dict = Depends(require_permission("organization.manage"))):
     return await controller.delete(id, user.get("empId"))

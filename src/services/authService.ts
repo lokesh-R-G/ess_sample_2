@@ -93,8 +93,19 @@ export async function updateProfile(data: any) {
   return api.patch<UserProfile>('/v2/employees/me/profile/', data);
 }
 
-export function logout() {
-  clearAuthStorage();
+export async function logout() {
+  try {
+    await api.post('/v1/auth/logout/', {});
+  } catch {
+    // Best-effort server-side revocation even if token is already expired
+  } finally {
+    clearAuthStorage();
+    try {
+      sessionStorage.clear();
+    } catch {
+      // Ignore storage errors
+    }
+  }
 }
 
 export const authApi = {

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.organization.repositories.base_repository import BaseRepository
 from app.domain_models import SalaryStructure
 from app.organization.schemas.salary_structure import (
@@ -61,7 +61,7 @@ async def create(
     data: SalaryStructureCreate,
     repo: BaseRepository = Depends(get_repo),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.manage"))
 ):
     structure = await repo.create(data.model_dump(exclude_unset=True), user.get("empId"))
     enriched = await _enrich_components([structure], db)
@@ -76,7 +76,7 @@ async def get_all(
     status: Optional[str] = None,
     repo: BaseRepository = Depends(get_repo),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.read"))
 ):
     query = {}
     if status:
@@ -91,7 +91,7 @@ async def get_by_id(
     id: str,
     repo: BaseRepository = Depends(get_repo),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.read"))
 ):
     doc = await repo.get_by_id(id)
     if not doc:
@@ -106,7 +106,7 @@ async def update(
     data: SalaryStructureUpdate,
     repo: BaseRepository = Depends(get_repo),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.manage"))
 ):
     doc = await repo.update(id, data.model_dump(exclude_unset=True), user.get("empId"))
     if not doc:
@@ -119,7 +119,7 @@ async def update(
 async def delete(
     id: str,
     repo: BaseRepository = Depends(get_repo),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("organization.manage"))
 ):
     success = await repo.soft_delete(id, user.get("empId"))
     if not success:
