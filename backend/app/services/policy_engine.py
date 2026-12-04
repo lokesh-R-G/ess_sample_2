@@ -127,16 +127,36 @@ class PolicyEngine:
                 spec_hours = float(self.special_day["expectedWorkingHours"])
                 if spec_hours > 0:
                     expected_hours = spec_hours
+
+        # Resolve approved Permission intervals and adjust expectedWorkingHours / punch expectations
+        actual_start_dt = start_dt
+        actual_end_dt = end_dt
+        actual_start_str = start_str
+        actual_end_str = end_str
+
+        if start_dt and end_dt and day_type not in ["HOLIDAY", "OFF"]:
+            merged_perms, perm_hours = self._resolve_approved_permission_intervals(start_dt, end_dt)
+            if perm_hours > 0:
+                expected_hours = max(0.0, round(expected_hours - perm_hours, 4))
+                for p_start, p_end in merged_perms:
+                    if actual_start_dt and p_start <= actual_start_dt < p_end:
+                        actual_start_dt = p_end
+                    if actual_end_dt and p_start < actual_end_dt <= p_end:
+                        actual_end_dt = p_start
+                if actual_start_dt:
+                    actual_start_str = actual_start_dt.strftime("%H:%M")
+                if actual_end_dt:
+                    actual_end_str = actual_end_dt.strftime("%H:%M")
             
         return {
             "scheduleType": day_type,
             "scheduleSource": source,
             "startTime": start_str,
             "endTime": end_str,
-            "actualStartTime": start_str,
-            "actualEndTime": end_str,
-            "actualStartDt": start_dt,
-            "actualEndDt": end_dt,
+            "actualStartTime": actual_start_str,
+            "actualEndTime": actual_end_str,
+            "actualStartDt": actual_start_dt,
+            "actualEndDt": actual_end_dt,
             "breakStartDt": break_start,
             "breakEndDt": break_end,
             "breakDurationHours": break_duration_hours,
@@ -146,6 +166,41 @@ class PolicyEngine:
             "specialDayName": special_day_name,
             "specialDayType": special_day_type
         }
+
+    def _resolve_approved_permission_intervals(self, shift_start: datetime, shift_end: datetime):
+        """Return merged (start, end) intervals clipped to [shift_start, shift_end] and total hours."""
+        raw_intervals = []
+        for req in self.approved_requests:
+            if req.get("status") != "APPROVED" or req.get("approvalType") != "Permission":
+                continue
+            rd = req.get("requestData", {})
+            f_str = rd.get("fromTime")
+            t_str = rd.get("toTime")
+            if not f_str or not t_str:
+                continue
+            p_start = self._get_shift_datetime(f_str)
+            p_end = self._get_shift_datetime(t_str)
+            if not p_start or not p_end or p_end <= p_start:
+                continue
+            clipped_start = max(p_start, shift_start)
+            clipped_end = min(p_end, shift_end)
+            if clipped_end > clipped_start:
+                raw_intervals.append((clipped_start, clipped_end))
+
+        if not raw_intervals:
+            return [], 0.0
+
+        raw_intervals.sort(key=lambda x: x[0])
+        merged = [raw_intervals[0]]
+        for cur_start, cur_end in raw_intervals[1:]:
+            prev_start, prev_end = merged[-1]
+            if cur_start <= prev_end:
+                merged[-1] = (prev_start, max(prev_end, cur_end))
+            else:
+                merged.append((cur_start, cur_end))
+
+        total_hours = sum((e - s).total_seconds() / 3600.0 for s, e in merged)
+        return merged, total_hours
 
     def _is_holiday(self) -> bool:
         if not self.target_date:
@@ -483,8 +538,8 @@ class PolicyEngine:
                 effective_late_mins = (in_time - adjusted_expected_in).total_seconds() / 60.0
                 
             late_occurrence = False
-            if raw_late_mins > getattr(self.policy, "graceInMinutes", 0):
-                if raw_late_mins > getattr(self.policy, "lateInThresholdMinutes", 15):
+            if effective_late_mins > getattr(self.policy, "graceInMinutes", 0):
+                if effective_late_mins > getattr(self.policy, "lateInThresholdMinutes", 15):
                     late_occurrence = True
                     
             if late_occurrence:
