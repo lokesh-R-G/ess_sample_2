@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from app.db.mongo import get_database
 from app.db.mongo import get_database
@@ -51,10 +51,54 @@ async def create_leave_request(payload: dict, current_user=Depends(get_current_u
 
 from bson.objectid import ObjectId
 
+async def leave_request_context(request: Request, db = Depends(get_database)) -> dict:
+    req_id = request.path_params.get("req_id")
+    if not req_id or not ObjectId.is_valid(req_id):
+        return {}
+    req = await db.leave_requests.find_one({"_id": ObjectId(req_id)})
+    if not req:
+        return {}
+    emp_id = req.get("employeeId")
+    emp_code = req.get("empId")
+    emp_doc = None
+    if emp_id:
+        emp_doc = await db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
+    elif emp_code:
+        emp_doc = await db.employees.find_one({"employeeCode": emp_code, "isCurrent": True})
+    return {
+        "empId": emp_doc.get("employeeId") if emp_doc else (emp_id or emp_code),
+        "companyId": emp_doc.get("companyId") if emp_doc else req.get("companyId"),
+    }
+
 @router.get("/pending/")
-async def pending_leaves(_admin=Depends(require_permission("leave.approve"))):
+async def pending_leaves(
+    current_user: dict = Depends(get_current_user),
+    _admin=Depends(require_permission("leave.approve"))
+):
     db = get_database()
-    cursor = db.leave_requests.find({"status": "pending"})
+    query: dict = {"status": "pending"}
+    role_id = (current_user.get("roleId") or current_user.get("role") or "").lower()
+    if role_id not in ["super_admin", "super admin", "admin", "hr"]:
+        from app.services.reporting_hierarchy_service import get_reporting_employee_ids
+        manager_emp_id = current_user.get("employeeId")
+        if not manager_emp_id and current_user.get("empId"):
+            m_doc = await db.employees.find_one({"employeeCode": current_user.get("empId"), "isCurrent": True})
+            manager_emp_id = m_doc.get("employeeId") if m_doc else None
+        if not manager_emp_id:
+            return []
+        team_ids = await get_reporting_employee_ids(db, manager_emp_id, include_self=False)
+        if not team_ids:
+            return []
+        team_docs = await db.employees.find(
+            {"employeeId": {"$in": team_ids}, "isCurrent": True},
+            {"employeeId": 1, "employeeCode": 1}
+        ).to_list(length=None)
+        team_codes = [d.get("employeeCode") for d in team_docs if d.get("employeeCode")]
+        query["$or"] = [
+            {"employeeId": {"$in": team_ids}},
+            {"empId": {"$in": team_codes}}
+        ]
+    cursor = db.leave_requests.find(query)
     requests = await cursor.to_list(length=None)
     for r in requests:
         r["id"] = str(r["_id"])
@@ -64,7 +108,7 @@ async def pending_leaves(_admin=Depends(require_permission("leave.approve"))):
 from datetime import timedelta
 
 @router.post("/{req_id}/approve/")
-async def approve_leave(req_id: str, _admin=Depends(require_permission("leave.approve"))):
+async def approve_leave(req_id: str, _admin=Depends(require_permission("leave.approve", resource_context_provider=leave_request_context))):
     db = get_database()
     now = datetime.now(timezone.utc)
     
@@ -142,7 +186,7 @@ async def approve_leave(req_id: str, _admin=Depends(require_permission("leave.ap
     return {"success": True}
 
 @router.post("/{req_id}/reject/")
-async def reject_leave(req_id: str, _admin=Depends(require_permission("leave.approve"))):
+async def reject_leave(req_id: str, _admin=Depends(require_permission("leave.approve", resource_context_provider=leave_request_context))):
     db = get_database()
     now = datetime.now(timezone.utc)
     req = await db.leave_requests.find_one({"_id": ObjectId(req_id)})

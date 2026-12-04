@@ -149,14 +149,14 @@ async def hod_action(claim_id: str, req: ActionReq, db: AsyncIOMotorDatabase = D
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/accounts/pending", dependencies=[Depends(require_permission("reimbursement.approve"))])
+@router.get("/accounts/pending", dependencies=[Depends(require_permission("reimbursement.manage"))])
 async def get_pending_accounts_claims(db: AsyncIOMotorDatabase = Depends(get_database), current_employee: dict = Depends(get_current_user)):
     service = ReimbursementService(db)
     employment = current_employee.get("employment", {})
     return await service.get_accounts_pending_claims(employment.get("companyId"))
 
 
-@router.post("/accounts/{claim_id}/action", dependencies=[Depends(require_permission("reimbursement.approve", resource_context_provider=claim_context))])
+@router.post("/accounts/{claim_id}/action", dependencies=[Depends(require_permission("reimbursement.manage", resource_context_provider=claim_context))])
 async def accounts_action(claim_id: str, req: ActionReq, db: AsyncIOMotorDatabase = Depends(get_database), current_employee: dict = Depends(get_current_user)):
     service = ReimbursementService(db)
     try:

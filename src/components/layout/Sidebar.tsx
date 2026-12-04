@@ -32,6 +32,7 @@ interface NavItem {
   icon: React.ElementType;
   adminOnly?: boolean;
   requiredPermission?: string;
+  requiredPermissions?: string[];
 }
 
 const employeeNavItems: NavItem[] = [
@@ -65,7 +66,7 @@ const adminNavItems: NavItem[] = [
   { path: '/admin/reimbursement-policy', label: 'Reimb. Policy', icon: Settings, adminOnly: true, requiredPermission: 'policy.reimbursement.manage' },
   { path: '/admin/weekly-off-policy', label: 'Weekly Off', icon: Settings, adminOnly: true, requiredPermission: 'policy.weekly_off.manage' },
   { path: '/admin/approvals', label: 'Leave Approvals', icon: FileText, adminOnly: true, requiredPermission: 'leave.approve' },
-  { path: '/admin/reimbursement-approvals', label: 'Reimbursement Review', icon: Receipt, adminOnly: true, requiredPermission: 'reimbursement.manage' },
+  { path: '/admin/reimbursement-approvals', label: 'Reimbursement Review', icon: Receipt, adminOnly: true, requiredPermissions: ['reimbursement.approve', 'reimbursement.manage'] },
   { path: '/admin/settings', label: 'Settings', icon: Settings, adminOnly: true, requiredPermission: 'organization.manage' },
 ];
 
@@ -80,6 +81,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user, logout, hasPermission } = useAuth();
   
   const navItems = (isAdmin ? adminNavItems : employeeNavItems).filter(item => {
+    if (item.requiredPermissions && item.requiredPermissions.length > 0) {
+      return item.requiredPermissions.some(p => hasPermission(p));
+    }
     if (item.requiredPermission) {
       return hasPermission(item.requiredPermission);
     }
