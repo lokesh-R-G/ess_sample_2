@@ -46,7 +46,7 @@ class AttendanceProcessor:
         
         try:
             # Resolve employee to check machineId and effective deactivation date
-            emp_doc = await self.db.employees.find_one({"employeeId": employee_id, "deletedAt": None})
+            emp_doc = await self.db.employees.find_one({"employeeId": employee_id, "deletedAt": None, "isCurrent": True})
             resolved_mid = machine_id or (emp_doc.get("machineId") if emp_doc else None)
             eff_deact_date = emp_doc.get("effectiveDeactivationDate") if emp_doc else None
             if eff_deact_date and isinstance(eff_deact_date, datetime):
@@ -208,7 +208,7 @@ class AttendanceProcessor:
             
             # Fallback for old queued items
             if not emp_code:
-                emp = await self.db.employees.find_one({"employeeId": emp_id})
+                emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
                 emp_code = emp.get("employeeCode") if emp else emp_id
                 if not machine_id and emp:
                     machine_id = emp.get("machineId")

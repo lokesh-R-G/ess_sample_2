@@ -95,7 +95,7 @@ class CorrectionLogService:
         # We don't have the explicit list of employees here easily unless we query employment mappings.
         # For simplicity, we queue all active employees for that date range.
         # In a real heavy system we'd filter by shiftCode/policyCode.
-        active_employees = await self.db.employees.find({"status": "Active"}).to_list(None)
+        active_employees = await self.db.employees.find({"status": "Active", "isCurrent": True}).to_list(None)
         
         # If effectiveTo is None, we queue until today
         calc_to = original_doc.get("effectiveTo")

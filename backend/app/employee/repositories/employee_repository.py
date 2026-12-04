@@ -276,7 +276,7 @@ class EmployeeRepository(BaseRepository[EmployeeModel]):
         # An inactive employee remains eligible through the end of the calendar month of deactivation.
         # From the first day of the following calendar month, they are excluded.
         # If cycle_start is provided, exclude if effectiveDeactivationDate <= cycle_start.
-        status_match: dict = {"deletedAt": None}
+        status_match: dict = {"deletedAt": None, "isCurrent": True}
         if cycle_start:
             status_match["$or"] = [
                 {"status": "Active"},

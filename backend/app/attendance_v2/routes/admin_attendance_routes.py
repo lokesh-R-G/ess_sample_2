@@ -50,7 +50,7 @@ async def get_attendance_monitor(
         if not manager_emp_id:
             emp_code_user = user.get("empId")
             if emp_code_user:
-                m_doc = await db.employees.find_one({"employeeCode": emp_code_user})
+                m_doc = await db.employees.find_one({"employeeCode": emp_code_user, "isCurrent": True})
                 if m_doc:
                     manager_emp_id = m_doc.get("employeeId")
                     
@@ -222,7 +222,7 @@ async def export_master_attendance_pdf(
         if not manager_emp_id:
             emp_code_user = user.get("empId")
             if emp_code_user:
-                m_doc = await db.employees.find_one({"employeeCode": emp_code_user})
+                m_doc = await db.employees.find_one({"employeeCode": emp_code_user, "isCurrent": True})
                 if m_doc:
                     manager_emp_id = m_doc.get("employeeId")
 
@@ -286,7 +286,8 @@ async def export_individual_attendance_pdf(
 
     # Resolve target employee
     employee = await db.employees.find_one({
-        "$or": [{"employeeId": employee_id}, {"employeeCode": employee_id}]
+        "$or": [{"employeeId": employee_id}, {"employeeCode": employee_id}],
+        "isCurrent": True
     }, {
         "employeeId": 1, "employeeCode": 1, "firstName": 1, "lastName": 1, "companyId": 1, "branchId": 1, "status": 1
     })
@@ -307,7 +308,7 @@ async def export_individual_attendance_pdf(
         if not manager_emp_id:
             emp_code_user = user.get("empId")
             if emp_code_user:
-                m_doc = await db.employees.find_one({"employeeCode": emp_code_user})
+                m_doc = await db.employees.find_one({"employeeCode": emp_code_user, "isCurrent": True})
                 if m_doc:
                     manager_emp_id = m_doc.get("employeeId")
 
@@ -409,7 +410,7 @@ async def update_manual_attendance(
     # but let's enforce a simple check based on existing patterns if we can.
     # In absence of exact roles, at least require authentication.
     
-    employee = await db.employees.find_one({"employeeId": employee_id}, {"employeeCode": 1})
+    employee = await db.employees.find_one({"employeeId": employee_id, "isCurrent": True}, {"employeeCode": 1})
     if not employee:
         raise HTTPException(status_code=404, detail="Employee not found")
         

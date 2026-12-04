@@ -37,7 +37,7 @@ async def run_annual_leave_reset():
         return
         
     # 2. Iterate over all active employees
-    cursor = db.employees.find({"status": "Active"})
+    cursor = db.employees.find({"status": "Active", "isCurrent": True})
     
     async for emp in cursor:
         emp_id = emp["employeeId"]

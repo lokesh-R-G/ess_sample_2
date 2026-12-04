@@ -36,7 +36,7 @@ class PayrollExportService:
         
         # Prefetch Employees for Names
         emp_cache = {}
-        async for emp in self.db.employees.find({"companyId": company_id}):
+        async for emp in self.db.employees.find({"companyId": company_id, "isCurrent": True}):
             emp_cache[str(emp.get("employeeId"))] = emp
             
         # Canonical Employment History for Branch Resolution

@@ -353,7 +353,7 @@ class BankExportService:
             net = float(p.get("netPay", 0.0))
 
             # Resolve Employee canonical identity
-            employee = await self.db.employees.find_one({"employeeId": emp_id}) or {}
+            employee = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True}) or {}
             emp_code = employee.get("employeeCode", emp_id)
             
             emp_personal = await self.db.employee_personals.find_one({"employeeId": emp_id, "isCurrent": True}) or {}

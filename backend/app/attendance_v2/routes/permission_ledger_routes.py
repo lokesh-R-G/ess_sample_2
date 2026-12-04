@@ -15,7 +15,7 @@ async def get_my_ledger(
     if not emp_code:
         raise HTTPException(status_code=401, detail="User has no empId")
         
-    employee = await db.employees.find_one({"employeeCode": emp_code})
+    employee = await db.employees.find_one({"employeeCode": emp_code, "isCurrent": True})
     if not employee:
         raise HTTPException(status_code=404, detail="Employee not found")
         

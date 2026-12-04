@@ -39,7 +39,7 @@ class StatutoryExportService:
         employee_ids = [p["employeeId"] for p in payrolls]
         
         employees = {}
-        async for emp in self.db.employees.find({"employeeId": {"$in": employee_ids}}):
+        async for emp in self.db.employees.find({"employeeId": {"$in": employee_ids}, "isCurrent": True}):
             employees[emp["employeeId"]] = emp
             
         personals = {}

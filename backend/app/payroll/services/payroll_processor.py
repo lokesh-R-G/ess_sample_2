@@ -160,7 +160,7 @@ class PayrollProcessor:
         core = await self._calculate_core(employee_id, cycle.startDate, cycle.endDate, cycle_id)
         
         # Fetch Employee Details
-        emp_doc = await self.db.employees.find_one({"employeeId": employee_id})
+        emp_doc = await self.db.employees.find_one({"employeeId": employee_id, "isCurrent": True})
         if not emp_doc:
             raise ValueError(f"Employee {employee_id} not found")
             

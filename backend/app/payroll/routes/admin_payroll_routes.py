@@ -226,7 +226,7 @@ async def get_deductions(
     if not employee_ids:
         return []
         
-    employees = await db.employees.find({"employeeId": {"$in": employee_ids}}).to_list(length=1000)
+    employees = await db.employees.find({"employeeId": {"$in": employee_ids}, "isCurrent": True}).to_list(length=1000)
     emp_map = {e["employeeId"]: e for e in employees}
     
     result = []
@@ -395,8 +395,10 @@ async def get_salary_report(
         {
             "$lookup": {
                 "from": "employees",
-                "localField": "employeeId",
-                "foreignField": "employeeId",
+                "let": {"empId": "$employeeId"},
+                "pipeline": [
+                    {"$match": {"$expr": {"$and": [{"$eq": ["$employeeId", "$$empId"]}, {"$eq": ["$isCurrent", True]}]}}}
+                ],
                 "as": "employee"
             }
         },
@@ -435,8 +437,10 @@ async def get_pf_report(
         {
             "$lookup": {
                 "from": "employees",
-                "localField": "employeeId",
-                "foreignField": "employeeId",
+                "let": {"empId": "$employeeId"},
+                "pipeline": [
+                    {"$match": {"$expr": {"$and": [{"$eq": ["$employeeId", "$$empId"]}, {"$eq": ["$isCurrent", True]}]}}}
+                ],
                 "as": "employee"
             }
         },
@@ -481,8 +485,10 @@ async def get_esi_report(
         {
             "$lookup": {
                 "from": "employees",
-                "localField": "employeeId",
-                "foreignField": "employeeId",
+                "let": {"empId": "$employeeId"},
+                "pipeline": [
+                    {"$match": {"$expr": {"$and": [{"$eq": ["$employeeId", "$$empId"]}, {"$eq": ["$isCurrent", True]}]}}}
+                ],
                 "as": "employee"
             }
         },

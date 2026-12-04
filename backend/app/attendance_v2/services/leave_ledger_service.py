@@ -11,7 +11,7 @@ class LeaveLedgerService:
 
     async def _get_employee_doj(self, emp_id: str):
         # 1. Check root employee doc (legacy / seeded compatibility)
-        emp = await self.db.employees.find_one({"employeeId": emp_id})
+        emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
         if emp:
             doj_val = emp.get("dateOfJoining") or emp.get("dateOfJoin")
             if doj_val:
@@ -284,7 +284,7 @@ class LeaveLedgerService:
 
         # 1. Resolve employeeCode if not provided
         if not emp_code:
-            emp = await self.db.employees.find_one({"employeeId": emp_id})
+            emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
             emp_code = emp.get("employeeCode", "UNKNOWN") if emp else "UNKNOWN"
 
         # 2. Resolve DOJ
@@ -462,7 +462,7 @@ class LeaveLedgerService:
         
         year = from_date.year
         
-        emp = await self.db.employees.find_one({"employeeId": emp_id})
+        emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
         emp_code = emp.get("employeeCode", "UNKNOWN") if emp else "UNKNOWN"
         
         ledger_base = await self.get_or_create_ledger(emp_id, emp_code, year, leave_type)
@@ -602,7 +602,7 @@ class LeaveLedgerService:
             return 0.0
 
         # We will attempt to consume from CL, then EL
-        emp = await self.db.employees.find_one({"employeeId": emp_id})
+        emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
         emp_code = emp.get("employeeCode", "UNKNOWN") if emp else "UNKNOWN"
         
         # Use the end of the month as the target date for resolution
