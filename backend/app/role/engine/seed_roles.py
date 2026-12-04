@@ -128,6 +128,15 @@ ROLE_PERMISSION_MATRIX: Dict[str, Dict[str, List[str]]] = {
 }
 
 
+async def _get_next_history_version(db: AsyncIOMotorDatabase, role_id: str, perm_id: str) -> int:
+    latest = await db.role_permission_history.find(
+        {"roleId": role_id, "permissionId": perm_id}
+    ).sort("version", -1).limit(1).to_list(length=1)
+    if latest:
+        return int(latest[0].get("version", 0)) + 1
+    return 1
+
+
 async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dict[str, Any]:
     """Idempotently seed roles and role‑permission mappings.
 
@@ -175,21 +184,22 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
 
         for perm_id, scopes in role_matrix.items():
             now = datetime.utcnow()
-            mapping_doc = {
-                "roleId": role_id,
-                "permissionId": perm_id,
-                "scopes": scopes,
-                "isActive": True,
-                "version": 1,
-                "effectiveFrom": None,
-                "effectiveTo": None,
-                "createdAt": now,
-                "updatedAt": now,
-                "createdBy": None,
-                "updatedBy": None,
-            }
             existing = await db.role_permissions.find_one({"roleId": role_id, "permissionId": perm_id})
             if not existing:
+                next_version = await _get_next_history_version(db, role_id, perm_id)
+                mapping_doc = {
+                    "roleId": role_id,
+                    "permissionId": perm_id,
+                    "scopes": scopes,
+                    "isActive": True,
+                    "version": next_version,
+                    "effectiveFrom": None,
+                    "effectiveTo": None,
+                    "createdAt": now,
+                    "updatedAt": now,
+                    "createdBy": None,
+                    "updatedBy": None,
+                }
                 await db.role_permissions.insert_one(mapping_doc)
                 created_mappings += 1
                 history_doc = {
@@ -200,25 +210,23 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
                     "previousState": None,
                     "newState": True,
                     "changeType": "ADD",
-                    "version": 1,
+                    "version": next_version,
                     "changedBy": None,
                     "changedAt": now,
-                    "reason": "Initial seed",
+                    "reason": "Initial seed" if next_version == 1 else "Re-added during seed",
                 }
                 await db.role_permission_history.insert_one(history_doc)
                 added_history += 1
-            elif existing.get("scopes") != scopes or not existing.get("isActive", True):
-                await db.role_permissions.update_one(
-                    {"_id": existing["_id"]},
-                    {"$set": {"scopes": scopes, "isActive": True, "updatedAt": now}},
-                )
             else:
-                # If scope differs, treat as UPDATE
-                existing_scopes = existing.get("scopes", [])
+                existing_scopes = existing.get("scopes") or []
                 if existing.get("scope"):
                     existing_scopes = [existing.get("scope")]
 
-                if set(existing_scopes) != set(scopes):
+                if set(existing_scopes) != set(scopes) or not existing.get("isActive", True):
+                    next_version = max(
+                        await _get_next_history_version(db, role_id, perm_id),
+                        int(existing.get("version", 1)) + 1,
+                    )
                     history_doc = {
                         "roleId": role_id,
                         "permissionId": perm_id,
@@ -227,23 +235,23 @@ async def seed_roles_and_mappings(db: AsyncIOMotorDatabase | None = None) -> Dic
                         "previousState": existing.get("isActive"),
                         "newState": True,
                         "changeType": "UPDATE",
-                        "version": existing.get("version", 1) + 1,
+                        "version": next_version,
                         "changedBy": None,
                         "changedAt": now,
-                        "reason": "Scope change during reseed",
+                        "reason": "Scope or state change during reseed",
                     }
                     await db.role_permission_history.insert_one(history_doc)
                     added_history += 1
-                    
-                    update_dict = {"scopes": scopes, "updatedAt": now, "version": existing.get("version", 1) + 1}
+
+                    update_dict = {"scopes": scopes, "isActive": True, "updatedAt": now, "version": next_version}
                     if "scope" in existing:
-                        update_dict["scope"] = None # Optional: remove legacy field or keep None
+                        update_dict["scope"] = None
 
                     await db.role_permissions.update_one(
-                        {"roleId": role_id, "permissionId": perm_id},
+                        {"_id": existing["_id"]},
                         {"$set": update_dict}
                     )
-                # No action needed when existing scopes match default.
+                # No action needed when existing scopes and active state match matrix.
 
     from app.rbac.engine import clear_role_permission_cache
     clear_role_permission_cache()
