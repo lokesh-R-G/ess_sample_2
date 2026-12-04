@@ -49,6 +49,12 @@ export const reimbursementApi = {
   processAccountsAction: async (claimId: string, action: 'APPROVE' | 'REJECT', reason?: string) => {
     return await api.post(`/v2/reimbursement/accounts/${claimId}/action`, { action, reason });
   },
+  accountsModifyClaim: async (
+    claimId: string,
+    payload: { distanceKm?: number; amount?: number; modificationReason: string }
+  ) => {
+    return await api.patch(`/v2/reimbursement/claims/${claimId}/accounts-modify`, payload);
+  },
   uploadAttachment: async (file: File): Promise<{id: string, fileName: string}> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

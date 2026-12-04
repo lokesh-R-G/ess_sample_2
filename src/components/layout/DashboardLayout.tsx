@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { useAuth } from '../../context/AuthContext';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -81,6 +82,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
         >
+          {Boolean((useAuth().user as any)?.isTerminated) && (
+            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <strong>Read-Only Historical Access:</strong> Your employment has ended. You can access your historical ESS records in read-only mode.
+            </div>
+          )}
           {children}
         </motion.div>
       </motion.main>

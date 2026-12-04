@@ -50,10 +50,10 @@ const adminNavItems: NavItem[] = [
   { path: '/admin/employees', label: 'Employees', icon: Users, adminOnly: true, requiredPermission: 'employee.read' },
   { path: '/admin/employee-salary', label: 'Salary Configuration', icon: Receipt, adminOnly: true, requiredPermission: 'payroll.salary.manage' },
   { path: '/admin/payroll/control', label: 'Payroll Control', icon: Receipt, adminOnly: true, requiredPermission: 'payroll.read' },
-  { path: '/admin/payroll/ctc-calculator', label: 'CTC Revision Calculator', icon: Calculator, adminOnly: true, requiredPermission: 'payroll.read' },
+  { path: '/admin/payroll/ctc-calculator', label: 'CTC Revision Calculator', icon: Calculator, adminOnly: true, requiredPermission: 'payroll.salary.manage' },
   { path: '/admin/payroll/cycles', label: 'Payroll Cycles', icon: RefreshCw, adminOnly: true, requiredPermission: 'payroll.cycle.read' },
   { path: '/admin/payroll/rules', label: 'Payroll Settings', icon: Settings, adminOnly: true, requiredPermission: 'organization.manage' },
-  { path: '/admin/payroll/company-banks', label: 'Company Banks', icon: Building2, adminOnly: true, requiredPermission: 'organization.manage' },
+  { path: '/admin/payroll/company-banks', label: 'Company Banks', icon: Building2, adminOnly: true, requiredPermission: 'payroll.cycle.manage' },
   { path: '/admin/organization', label: 'Organization', icon: Building2, adminOnly: true, requiredPermission: 'organization.manage' },
   { path: '/admin/holidays', label: 'Holidays', icon: Calendar, adminOnly: true, requiredPermission: 'organization.manage' },
   { path: '/admin/attendance/special-days', label: 'Special Days', icon: Calendar, adminOnly: true, requiredPermission: 'attendance.manage' },
@@ -65,7 +65,7 @@ const adminNavItems: NavItem[] = [
   { path: '/admin/reimbursement-policy', label: 'Reimb. Policy', icon: Settings, adminOnly: true, requiredPermission: 'policy.reimbursement.manage' },
   { path: '/admin/weekly-off-policy', label: 'Weekly Off', icon: Settings, adminOnly: true, requiredPermission: 'policy.weekly_off.manage' },
   { path: '/admin/approvals', label: 'Leave Approvals', icon: FileText, adminOnly: true, requiredPermission: 'leave.approve' },
-  { path: '/admin/reimbursement-approvals', label: 'Reimbursement Approvals', icon: Receipt, adminOnly: true, requiredPermission: 'reimbursement.approve' },
+  { path: '/admin/reimbursement-approvals', label: 'Reimbursement Review', icon: Receipt, adminOnly: true, requiredPermission: 'reimbursement.manage' },
   { path: '/admin/settings', label: 'Settings', icon: Settings, adminOnly: true, requiredPermission: 'organization.manage' },
 ];
 

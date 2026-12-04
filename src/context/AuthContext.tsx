@@ -11,6 +11,7 @@ interface AuthContextValue {
   refreshUser: () => Promise<void>;
   isAuthenticated: boolean;
   hasPermission: (permissionId: string) => boolean;
+  hasEssPermission: (permissionId: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -78,6 +79,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!Array.isArray(scopes) || scopes.length === 0) return false;
       if (scopes.length === 1 && scopes[0] === 'SELF') return false;
       return true;
+    },
+    hasEssPermission: (permissionId: string) => {
+      if (!user || !user.permissions) return false;
+      const scopes = user.permissions[permissionId];
+      return Array.isArray(scopes) && scopes.length > 0;
     },
   }), [user, tokenReady]);
 

@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 from app.organization.controllers.branch_controller import BranchController
 from app.organization.schemas.branch import BranchCreate, BranchUpdate, BranchResponse
 
@@ -15,7 +15,6 @@ async def create(data: BranchCreate, controller: BranchController = Depends(get_
     return await controller.create(data, user.get("empId"))
 
 from app.rbac.context_providers import query_company_context
-from app.dependencies import require_permission
 
 @router.get("/")
 async def get_all(

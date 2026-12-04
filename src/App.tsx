@@ -146,20 +146,20 @@ function AppRoutes() {
           }
         />
         <Route path="/admin" element={<ProtectedRoute requireAnyPermission={[
-          'employee.read', 'leave.read', 'device.sync', 'payroll.read', 'organization.manage', 'attendance.read', 'attendance.sync', 'scheduler.configure'
+          'employee.read', 'leave.read', 'device.sync', 'payroll.read', 'payroll.cycle.read', 'reimbursement.manage', 'organization.manage', 'attendance.read', 'attendance.sync', 'scheduler.configure'
         ]}><AdminLayout /></ProtectedRoute>}>
-          <Route index element={<ProtectedRoute requireAnyPermission={['organization.manage', 'organization.read']}><AdminDashboard /></ProtectedRoute>} />
+          <Route index element={<ProtectedRoute requireAnyPermission={['organization.manage', 'organization.read', 'employee.read', 'payroll.read', 'attendance.read']}><AdminDashboard /></ProtectedRoute>} />
           <Route path="employees" element={<ProtectedRoute requireAnyPermission={['employee.read']}><AdminEmployees /></ProtectedRoute>} />
           <Route path="employees/new" element={<ProtectedRoute requireAnyPermission={['employee.manage']}><EmployeeWizard /></ProtectedRoute>} />
           <Route path="employees/edit/:id" element={<ProtectedRoute requireAnyPermission={['employee.manage']}><EmployeeWizard /></ProtectedRoute>} />
           <Route path="leave-approvals" element={<ProtectedRoute requireAnyPermission={['leave.approve']}><AdminLeaveApprovals /></ProtectedRoute>} />
-          <Route path="reimbursement-approvals" element={<ProtectedRoute requireAnyPermission={['reimbursement.approve']}><AdminReimbursementApprovals /></ProtectedRoute>} />
+          <Route path="reimbursement-approvals" element={<ProtectedRoute requireAnyPermission={['reimbursement.approve', 'reimbursement.manage']}><AdminReimbursementApprovals /></ProtectedRoute>} />
           <Route path="holidays" element={<ProtectedRoute requireAnyPermission={['organization.manage']}><AdminHolidays /></ProtectedRoute>} />
           <Route path="sync" element={<ProtectedRoute requireAnyPermission={['essl.sync']}><AdminSync /></ProtectedRoute>} />
           <Route path="payroll/rules" element={<ProtectedRoute requireAnyPermission={['organization.manage']}><AdminPayrollRules /></ProtectedRoute>} />
-          <Route path="payroll/company-banks" element={<ProtectedRoute requireAnyPermission={['organization.manage']}><CompanyBankAccounts /></ProtectedRoute>} />
+          <Route path="payroll/company-banks" element={<ProtectedRoute requireAnyPermission={['payroll.cycle.manage', 'organization.manage']}><CompanyBankAccounts /></ProtectedRoute>} />
           <Route path="payroll/preview" element={<ProtectedRoute requireAnyPermission={['payroll.manage', 'payroll.read']}><SalaryPreviewPage /></ProtectedRoute>} />
-          <Route path="payroll/ctc-calculator" element={<ProtectedRoute requireAnyPermission={['payroll.manage', 'payroll.read', 'payroll.salary.manage', 'organization.manage']}><CTCRevisionCalculator /></ProtectedRoute>} />
+          <Route path="payroll/ctc-calculator" element={<ProtectedRoute requireAnyPermission={['payroll.salary.manage']}><CTCRevisionCalculator /></ProtectedRoute>} />
           <Route path="payroll/cycles" element={<ProtectedRoute requireAnyPermission={['payroll.cycle.manage', 'payroll.cycle.read']}><AdminPayrollCycles /></ProtectedRoute>} />
           <Route path="payroll/control" element={<ProtectedRoute requireAnyPermission={['payroll.read', 'payroll.calculate']}><AdminPayrollControl /></ProtectedRoute>} />
           <Route path="payroll/review/:cycleId" element={<ProtectedRoute requireAnyPermission={['payroll.publish']}><AdminPayrollReview /></ProtectedRoute>} />
