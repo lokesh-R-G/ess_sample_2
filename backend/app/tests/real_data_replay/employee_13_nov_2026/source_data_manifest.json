@@ -1,0 +1,23 @@
+{
+  "database": "essl_production",
+  "employeeId": "13",
+  "employeeCode": "1089",
+  "period": "2026-11-01 to 2026-11-30",
+  "counts": {
+    "employee_versions": 2,
+    "attendance_logs": 0,
+    "attendance_manual_logs": 0,
+    "existing_attendance": 30,
+    "permissions": 2,
+    "permission_ledgers": 8,
+    "leaves": 1,
+    "leave_ledgers": 3,
+    "od_and_misspunch": 1,
+    "shifts": 4,
+    "special_days": 5,
+    "holiday_dates": 8,
+    "weekly_off_policies": 5,
+    "attendance_policies": 1,
+    "leave_policies": 1
+  }
+}

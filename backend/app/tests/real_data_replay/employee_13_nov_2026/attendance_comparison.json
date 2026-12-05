@@ -1,0 +1,302 @@
+[
+  {
+    "date": "2026-11-01",
+    "existingStatus": "Week Off",
+    "replayedStatus": "Week Off",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-02",
+    "existingStatus": "Half Day",
+    "replayedStatus": "Half Day",
+    "existingWorkHours": 6.86,
+    "replayedWorkHours": 6.86,
+    "existingLop": 4.0,
+    "replayedLop": 4.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-03",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.1,
+    "replayedWorkHours": 8.1,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-04",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.07,
+    "replayedWorkHours": 8.07,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-05",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.0,
+    "replayedWorkHours": 8.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-06",
+    "existingStatus": "Half Day",
+    "replayedStatus": "Half Day",
+    "existingWorkHours": 7.01,
+    "replayedWorkHours": 7.01,
+    "existingLop": 4.0,
+    "replayedLop": 4.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-07",
+    "existingStatus": "Half Day",
+    "replayedStatus": "Half Day",
+    "existingWorkHours": 4.2,
+    "replayedWorkHours": 4.2,
+    "existingLop": 4.0,
+    "replayedLop": 4.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-08",
+    "existingStatus": "Holiday",
+    "replayedStatus": "Week Off",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "status: Holiday -> Week Off"
+  },
+  {
+    "date": "2026-11-09",
+    "existingStatus": "Holiday",
+    "replayedStatus": "Holiday",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-10",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.11,
+    "replayedWorkHours": 8.11,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-11",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.09,
+    "replayedWorkHours": 8.09,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-12",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.14,
+    "replayedWorkHours": 8.14,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-13",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.16,
+    "replayedWorkHours": 8.16,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-14",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 6.9,
+    "replayedWorkHours": 6.9,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-15",
+    "existingStatus": "Week Off",
+    "replayedStatus": "Week Off",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-16",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 7.39,
+    "replayedWorkHours": 7.39,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-17",
+    "existingStatus": "Leave",
+    "replayedStatus": "Leave",
+    "existingWorkHours": 8.0,
+    "replayedWorkHours": 8.0,
+    "existingLop": 8.0,
+    "replayedLop": 8.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-18",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.3,
+    "replayedWorkHours": 8.3,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-19",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.23,
+    "replayedWorkHours": 8.23,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-20",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.02,
+    "replayedWorkHours": 8.02,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-21",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 7.37,
+    "replayedWorkHours": 7.37,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-22",
+    "existingStatus": "Week Off",
+    "replayedStatus": "Week Off",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-23",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.27,
+    "replayedWorkHours": 8.27,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-24",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 7.22,
+    "replayedWorkHours": 7.22,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-25",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.09,
+    "replayedWorkHours": 8.09,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-26",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.11,
+    "replayedWorkHours": 8.11,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-27",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 7.99,
+    "replayedWorkHours": 7.99,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-28",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 7.62,
+    "replayedWorkHours": 7.62,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-29",
+    "existingStatus": "Week Off",
+    "replayedStatus": "Week Off",
+    "existingWorkHours": 0.0,
+    "replayedWorkHours": 0.0,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  },
+  {
+    "date": "2026-11-30",
+    "existingStatus": "Present",
+    "replayedStatus": "Present",
+    "existingWorkHours": 8.26,
+    "replayedWorkHours": 8.26,
+    "existingLop": 0.0,
+    "replayedLop": 0.0,
+    "difference": "MATCH"
+  }
+]

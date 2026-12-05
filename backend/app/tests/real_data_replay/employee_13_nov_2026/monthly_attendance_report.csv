@@ -1,0 +1,31 @@
+date,existingStatus,replayedStatus,existingWorkHours,replayedWorkHours,existingLop,replayedLop,difference
+2026-11-01,Week Off,Week Off,0.0,0.0,0.0,0.0,MATCH
+2026-11-02,Half Day,Half Day,6.86,6.86,4.0,4.0,MATCH
+2026-11-03,Present,Present,8.1,8.1,0.0,0.0,MATCH
+2026-11-04,Present,Present,8.07,8.07,0.0,0.0,MATCH
+2026-11-05,Present,Present,8.0,8.0,0.0,0.0,MATCH
+2026-11-06,Half Day,Half Day,7.01,7.01,4.0,4.0,MATCH
+2026-11-07,Half Day,Half Day,4.2,4.2,4.0,4.0,MATCH
+2026-11-08,Holiday,Week Off,0.0,0.0,0.0,0.0,status: Holiday -> Week Off
+2026-11-09,Holiday,Holiday,0.0,0.0,0.0,0.0,MATCH
+2026-11-10,Present,Present,8.11,8.11,0.0,0.0,MATCH
+2026-11-11,Present,Present,8.09,8.09,0.0,0.0,MATCH
+2026-11-12,Present,Present,8.14,8.14,0.0,0.0,MATCH
+2026-11-13,Present,Present,8.16,8.16,0.0,0.0,MATCH
+2026-11-14,Present,Present,6.9,6.9,0.0,0.0,MATCH
+2026-11-15,Week Off,Week Off,0.0,0.0,0.0,0.0,MATCH
+2026-11-16,Present,Present,7.39,7.39,0.0,0.0,MATCH
+2026-11-17,Leave,Leave,8.0,8.0,8.0,8.0,MATCH
+2026-11-18,Present,Present,8.3,8.3,0.0,0.0,MATCH
+2026-11-19,Present,Present,8.23,8.23,0.0,0.0,MATCH
+2026-11-20,Present,Present,8.02,8.02,0.0,0.0,MATCH
+2026-11-21,Present,Present,7.37,7.37,0.0,0.0,MATCH
+2026-11-22,Week Off,Week Off,0.0,0.0,0.0,0.0,MATCH
+2026-11-23,Present,Present,8.27,8.27,0.0,0.0,MATCH
+2026-11-24,Present,Present,7.22,7.22,0.0,0.0,MATCH
+2026-11-25,Present,Present,8.09,8.09,0.0,0.0,MATCH
+2026-11-26,Present,Present,8.11,8.11,0.0,0.0,MATCH
+2026-11-27,Present,Present,7.99,7.99,0.0,0.0,MATCH
+2026-11-28,Present,Present,7.62,7.62,0.0,0.0,MATCH
+2026-11-29,Week Off,Week Off,0.0,0.0,0.0,0.0,MATCH
+2026-11-30,Present,Present,8.26,8.26,0.0,0.0,MATCH

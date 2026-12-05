@@ -1,0 +1,25 @@
+{
+  "od_and_misspunch": [
+    {
+      "_id": "6b04300da5fe2016e58c3895",
+      "employeeId": "13",
+      "reportingManagerEmployeeId": "6",
+      "approvalType": "Miss Punch",
+      "status": "APPROVED",
+      "requestData": {
+        "punchTime": "2026-11-07T05:45:00+05:30",
+        "type": "MISSING_OUT"
+      },
+      "remarks": "Diwali celebration ",
+      "createdAt": "2026-11-23T12:22:37.780000",
+      "updatedAt": "2026-11-23T12:22:46.893000",
+      "createdBy": null,
+      "updatedBy": null,
+      "isDeleted": false,
+      "approvedAt": "2026-11-23T12:22:46.893000",
+      "approvedBy": "6",
+      "employeeCode": null,
+      "employeeName": null
+    }
+  ]
+}

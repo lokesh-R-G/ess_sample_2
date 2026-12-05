@@ -1,0 +1,820 @@
+{
+  "employee_versions": [
+    {
+      "_id": "6ad1eb68dfca17dd33bf53d0",
+      "employeeCode": "1089",
+      "employeeId": "13",
+      "systemAccessEnabled": true,
+      "essStatus": "Invited",
+      "createdAt": "2026-10-16T09:16:24.444000",
+      "updatedAt": "2026-10-24T06:57:26.978000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": false,
+      "effectiveFrom": "2026-10-16T09:16:24.444000",
+      "effectiveTo": "2026-10-16T09:16:24.444000",
+      "authUserId": "6adc56d60023f3c18dbf4852",
+      "masterEmployeeId": "6ad1eb68dfca17dd33bf53d0"
+    },
+    {
+      "_id": "6af5955c4ed981153b4bef84",
+      "employeeCode": "1089",
+      "employeeId": "13",
+      "systemAccessEnabled": true,
+      "essStatus": "Invited",
+      "createdAt": "2026-10-16T09:16:24.444000",
+      "updatedAt": "2026-11-12T10:30:52.660000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 2,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-16T09:16:24.444000",
+      "effectiveTo": null,
+      "authUserId": "6adc56d60023f3c18dbf4852",
+      "masterEmployeeId": "6ad1eb68dfca17dd33bf53d0",
+      "machineId": "5185"
+    }
+  ],
+  "employee_current": {
+    "_id": "6af5955c4ed981153b4bef84",
+    "employeeCode": "1089",
+    "employeeId": "13",
+    "systemAccessEnabled": true,
+    "essStatus": "Invited",
+    "createdAt": "2026-10-16T09:16:24.444000",
+    "updatedAt": "2026-11-12T10:30:52.660000",
+    "createdBy": "0001",
+    "updatedBy": "0001",
+    "status": "Active",
+    "version": 2,
+    "isCurrent": true,
+    "effectiveFrom": "2026-10-16T09:16:24.444000",
+    "effectiveTo": null,
+    "authUserId": "6adc56d60023f3c18dbf4852",
+    "masterEmployeeId": "6ad1eb68dfca17dd33bf53d0",
+    "machineId": "5185"
+  },
+  "shifts": [
+    {
+      "_id": "6a9167167ab63c8399399507",
+      "shiftCode": "TEST_SHIFT_01",
+      "name": "TEST SHIFT 1",
+      "description": "TEST",
+      "attendancePolicyId": "6a9163cc7ab63c8399399501",
+      "weeklyOffPolicyId": "6a9166b17ab63c8399399506",
+      "startTime": "10:00:00",
+      "endTime": "18:30:00",
+      "breakStartTime": "13:30:00",
+      "breakEndTime": "14:00:00",
+      "autoPunchLunchOut": true,
+      "autoPunchLunchIn": true,
+      "isCrossMidnight": false,
+      "createdAt": "2026-08-28T10:46:46.948000",
+      "updatedAt": "2026-08-28T10:46:46.948000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Deleted",
+      "deletedAt": "2026-10-06T10:49:56.934000",
+      "deletedBy": "0001"
+    },
+    {
+      "_id": "6ac4d56829e34be07e20f5ca",
+      "shiftCode": "CHO001",
+      "name": "CHENNAI HO SHIFT",
+      "description": "CHENNAI HO SHIFT",
+      "attendancePolicyId": "6ac4d37729e34be07e20f5c7",
+      "weeklyOffPolicyId": "6ac4d4e229e34be07e20f5c9",
+      "startTime": "10:00:00",
+      "endTime": "18:30:00",
+      "breakStartTime": "13:30:00",
+      "breakEndTime": "14:00:00",
+      "autoPunchLunchOut": true,
+      "autoPunchLunchIn": true,
+      "isCrossMidnight": false,
+      "createdAt": "2026-10-06T11:03:04.533000",
+      "updatedAt": "2026-10-06T11:03:04.533000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active"
+    },
+    {
+      "_id": "6adc4e1e0023f3c18dbf4847",
+      "shiftCode": "VIJAYAWADA SHIFT",
+      "name": "VIJAYAWADA SHIFT",
+      "description": "VIJAYAWADA SHIFT",
+      "attendancePolicyId": "6ac4d37729e34be07e20f5c7",
+      "weeklyOffPolicyId": "6adc4e8d0023f3c18dbf4848",
+      "startTime": "09:30:00",
+      "endTime": "18:00:00",
+      "breakStartTime": "13:30:00",
+      "breakEndTime": "14:00:00",
+      "autoPunchLunchOut": true,
+      "autoPunchLunchIn": true,
+      "isCrossMidnight": false,
+      "createdAt": "2026-10-24T06:20:14.710000",
+      "updatedAt": "2026-10-24T06:24:03.410000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "attendancePolicyCode": null,
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "isCurrent": true,
+      "weeklyOffPolicyCode": null
+    },
+    {
+      "_id": "6adc4f830023f3c18dbf484a",
+      "shiftCode": "SALEM",
+      "name": "SALEM",
+      "description": "SALEM",
+      "attendancePolicyId": "6ac4d37729e34be07e20f5c7",
+      "weeklyOffPolicyId": "6adc4ebe0023f3c18dbf4849",
+      "startTime": "09:30:00",
+      "endTime": "18:00:00",
+      "breakStartTime": "13:30:00",
+      "breakEndTime": "14:00:00",
+      "autoPunchLunchOut": true,
+      "autoPunchLunchIn": true,
+      "isCrossMidnight": false,
+      "createdAt": "2026-10-24T06:26:11.233000",
+      "updatedAt": "2026-10-24T06:26:11.233000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active"
+    }
+  ],
+  "special_days": [
+    {
+      "_id": "6b06ca848596840568bea276",
+      "specialDayId": "SD-1A5E57C0",
+      "companyId": "6ac36dbbd3f1c1317458a2d5",
+      "eventName": "karthigai deepam",
+      "date": "2026-11-24",
+      "dayType": "Sudden Shift Change",
+      "applicability": "Selected Branches",
+      "selectedBranchIds": [
+        "6ac36e43d3f1c1317458a2d6"
+      ],
+      "shiftId": null,
+      "shiftCode": null,
+      "startTime": "10:00",
+      "endTime": "17:30",
+      "expectedWorkingHours": 8.0,
+      "isCrossMidnight": false,
+      "breakStartTime": "13:30",
+      "breakEndTime": "14:00",
+      "reason": "karthigai deepam",
+      "status": "Active",
+      "createdBy": "0001",
+      "createdAt": "2026-11-25T11:46:12.482000",
+      "updatedBy": "0001",
+      "updatedAt": "2026-11-25T11:46:12.482000"
+    },
+    {
+      "_id": "6b06d1478596840568bea2aa",
+      "specialDayId": "SD-BB4C5D78",
+      "companyId": "6ac36dbbd3f1c1317458a2d5",
+      "eventName": "diwali",
+      "date": "2026-11-09",
+      "dayType": "Sudden Holiday",
+      "applicability": "Selected Branches",
+      "selectedBranchIds": [
+        "6adc43cc0023f3c18dbf482d",
+        "6adc43170023f3c18dbf482c",
+        "6adc426a0023f3c18dbf482b"
+      ],
+      "shiftId": null,
+      "shiftCode": null,
+      "startTime": null,
+      "endTime": null,
+      "expectedWorkingHours": null,
+      "isCrossMidnight": false,
+      "breakStartTime": null,
+      "breakEndTime": null,
+      "reason": null,
+      "status": "Active",
+      "createdBy": "0001",
+      "createdAt": "2026-11-25T12:15:03.120000",
+      "updatedBy": "0001",
+      "updatedAt": "2026-11-25T12:15:03.120000"
+    },
+    {
+      "_id": "6b0a619ed9bed461f873501e",
+      "specialDayId": "SD-53696826",
+      "scopeType": "SELECTED_COMPANIES",
+      "companyId": "6ad1ce72dfca17dd33bf53c2",
+      "companyIds": [
+        "6ad1ce72dfca17dd33bf53c2",
+        "6ac4cc1529e34be07e20f5bc"
+      ],
+      "eventName": "diwali holiday",
+      "date": "2026-11-09",
+      "dayType": "Sudden Holiday",
+      "applicability": "All Branches",
+      "selectedBranchIds": [],
+      "shiftId": null,
+      "shiftCode": null,
+      "startTime": null,
+      "endTime": null,
+      "expectedWorkingHours": null,
+      "isCrossMidnight": false,
+      "breakStartTime": null,
+      "breakEndTime": null,
+      "reason": null,
+      "status": "Active",
+      "createdBy": "0001",
+      "createdAt": "2026-11-28T05:07:42.081000",
+      "updatedBy": "0001",
+      "updatedAt": "2026-11-28T05:07:42.081000"
+    },
+    {
+      "_id": "6b0a6230d9bed461f8735020",
+      "specialDayId": "SD-A067F176",
+      "scopeType": "SELECTED_COMPANIES",
+      "companyId": "6ad1ce72dfca17dd33bf53c2",
+      "companyIds": [
+        "6ad1ce72dfca17dd33bf53c2",
+        "6ac4cc1529e34be07e20f5bc",
+        "6ac36dbbd3f1c1317458a2d5"
+      ],
+      "eventName": "karthigaideepam",
+      "date": "2026-11-24",
+      "dayType": "Sudden Shift Change",
+      "applicability": "Selected Branches",
+      "selectedBranchIds": [
+        "6ad1cf3adfca17dd33bf53c3",
+        "6ac4ccaf29e34be07e20f5bd"
+      ],
+      "shiftId": null,
+      "shiftCode": null,
+      "startTime": "10:00",
+      "endTime": "17:30",
+      "expectedWorkingHours": 8.0,
+      "isCrossMidnight": false,
+      "breakStartTime": "13:30",
+      "breakEndTime": "14:00",
+      "reason": "karthigai deepam",
+      "status": "Active",
+      "createdBy": "0001",
+      "createdAt": "2026-11-28T05:10:08.235000",
+      "updatedBy": "0001",
+      "updatedAt": "2026-11-28T05:10:08.235000"
+    },
+    {
+      "_id": "6b0a6831d9bed461f8735078",
+      "specialDayId": "SD-8F11BA3F",
+      "scopeType": "SINGLE_COMPANY",
+      "companyId": "6ac36dbbd3f1c1317458a2d5",
+      "companyIds": [
+        "6ac36dbbd3f1c1317458a2d5"
+      ],
+      "eventName": "diwali holiday",
+      "date": "2026-11-09",
+      "dayType": "Sudden Holiday",
+      "applicability": "Selected Branches",
+      "selectedBranchIds": [
+        "6ac36e43d3f1c1317458a2d6"
+      ],
+      "shiftId": null,
+      "shiftCode": null,
+      "startTime": null,
+      "endTime": null,
+      "expectedWorkingHours": null,
+      "isCrossMidnight": false,
+      "breakStartTime": null,
+      "breakEndTime": null,
+      "reason": null,
+      "status": "Active",
+      "createdBy": "0001",
+      "createdAt": "2026-11-28T05:35:45.474000",
+      "updatedBy": "0001",
+      "updatedAt": "2026-11-28T05:35:45.474000"
+    }
+  ],
+  "holiday_calendars": [
+    {
+      "_id": "6ae82fbb63b1a801a7844b90",
+      "holidayCalendarCode": "GENERAL CALENDER",
+      "name": "CHENNAI HO CALENDER",
+      "description": "NIL",
+      "year": 2026,
+      "branchId": "6ac4ccaf29e34be07e20f5bd",
+      "effectiveFrom": "2025-12-31T00:00:00",
+      "effectiveTo": "2025-12-31T00:00:00",
+      "createdAt": "2026-10-06T11:06:30.612000",
+      "updatedAt": "2026-11-02T06:37:47.153000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 3,
+      "isCurrent": false
+    },
+    {
+      "_id": "6ae8533136e710c086681c80",
+      "holidayCalendarCode": "GENERAL CALENDER",
+      "name": "CHENNAI HO CALENDER",
+      "description": "NIL",
+      "year": 2026,
+      "branchId": "6ac4ccaf29e34be07e20f5bd",
+      "effectiveFrom": "2025-12-31T00:00:00",
+      "effectiveTo": "2026-12-31T00:00:00",
+      "createdAt": "2026-10-06T11:06:30.612000",
+      "updatedAt": "2026-11-02T09:09:05.659000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 4,
+      "isCurrent": true
+    }
+  ],
+  "holiday_dates": [
+    {
+      "_id": "6adc59230023f3c18dbf4854",
+      "holidayCode": "AYUDHA POOJA",
+      "holidayDate": "2026-10-19T00:00:00",
+      "holidayName": "AYUDHA POOJA",
+      "holidayType": "Festival",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae82fbb63b1a801a7844b90",
+      "createdAt": "2026-10-24T07:07:15.837000",
+      "updatedAt": "2026-10-24T07:07:15.837000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:07:15.837000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6adc59420023f3c18dbf4855",
+      "holidayCode": "DEPPAVALI",
+      "holidayDate": "2026-11-08T00:00:00",
+      "holidayName": "DEPPAVALI",
+      "holidayType": "Festival",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae82fbb63b1a801a7844b90",
+      "createdAt": "2026-10-24T07:07:46.131000",
+      "updatedAt": "2026-10-24T07:07:46.131000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:07:46.131000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6adc595c0023f3c18dbf4856",
+      "holidayCode": "CHRISTMAS",
+      "holidayDate": "2026-12-25T00:00:00",
+      "holidayName": "CHRISTMAS",
+      "holidayType": "Mandatory",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae82fbb63b1a801a7844b90",
+      "createdAt": "2026-10-24T07:08:12.568000",
+      "updatedAt": "2026-10-24T07:08:12.568000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:08:12.568000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6adc7d050023f3c18dbf4886",
+      "holidayCode": "GANDHI JAYANTHI",
+      "holidayDate": "2026-10-02T00:00:00",
+      "holidayName": "GANDHI JAYANTHI",
+      "holidayType": "National",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae82fbb63b1a801a7844b90",
+      "createdAt": "2026-10-24T09:40:21.808000",
+      "updatedAt": "2026-10-24T09:40:21.808000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T09:40:21.808000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6ae8533136e710c086681c81",
+      "holidayCode": "GANDHI JAYANTHI",
+      "holidayDate": "2026-10-02T00:00:00",
+      "holidayName": "GANDHI JAYANTHI",
+      "holidayType": "National",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae8533136e710c086681c80",
+      "createdAt": "2026-11-02T09:09:05.680000",
+      "updatedAt": "2026-11-02T09:09:05.680000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T09:40:21.808000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6ae8533136e710c086681c82",
+      "holidayCode": "AYUDHA POOJA",
+      "holidayDate": "2026-10-19T00:00:00",
+      "holidayName": "AYUDHA POOJA",
+      "holidayType": "Festival",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae8533136e710c086681c80",
+      "createdAt": "2026-11-02T09:09:05.680000",
+      "updatedAt": "2026-11-02T09:09:05.680000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:07:15.837000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6ae8533136e710c086681c83",
+      "holidayCode": "DEPPAVALI",
+      "holidayDate": "2026-11-08T00:00:00",
+      "holidayName": "DEPPAVALI",
+      "holidayType": "Festival",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae8533136e710c086681c80",
+      "createdAt": "2026-11-02T09:09:05.680000",
+      "updatedAt": "2026-11-02T09:09:05.680000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:07:46.131000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6ae8533136e710c086681c84",
+      "holidayCode": "CHRISTMAS",
+      "holidayDate": "2026-12-25T00:00:00",
+      "holidayName": "CHRISTMAS",
+      "holidayType": "Mandatory",
+      "isRecurring": false,
+      "remarks": "",
+      "calendarId": "6ae8533136e710c086681c80",
+      "createdAt": "2026-11-02T09:09:05.680000",
+      "updatedAt": "2026-11-02T09:09:05.680000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T07:08:12.568000",
+      "effectiveTo": null
+    }
+  ],
+  "weekly_off_policies": [
+    {
+      "_id": "6a9164bd7ab63c8399399504",
+      "weeklyOffPolicyCode": "WEEKOFF_TEST_1",
+      "name": "TEST  WEEKOFF ",
+      "description": "TEST",
+      "monday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "tuesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "wednesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "thursday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "friday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "saturday": {
+        "enabled": true,
+        "dayType": "CUTOFF",
+        "startTime": "10:00",
+        "endTime": "05:30"
+      },
+      "sunday": {
+        "enabled": true,
+        "dayType": "WEEKOFF"
+      },
+      "createdAt": "2026-08-28T10:36:45.823000",
+      "updatedAt": "2026-08-28T10:36:45.823000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-08-28T10:36:45.823000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6a9166b17ab63c8399399506",
+      "weeklyOffPolicyCode": "TEST_WEEKOFF",
+      "name": "TEST Weekly Schedule",
+      "description": "TEST 2",
+      "monday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "tuesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "wednesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "thursday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "friday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "saturday": {
+        "enabled": true,
+        "dayType": "CUTOFF",
+        "startTime": "10:00",
+        "endTime": "17:30"
+      },
+      "sunday": {
+        "enabled": true,
+        "dayType": "WEEKOFF"
+      },
+      "createdAt": "2026-08-28T10:45:05.390000",
+      "updatedAt": "2026-08-28T10:45:05.390000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-08-28T10:45:05.390000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6ac4d4e229e34be07e20f5c9",
+      "weeklyOffPolicyCode": "CHENNAI HO",
+      "name": "CHENNAI HO",
+      "description": "CHENNAI WEEKLY SCHEDULE",
+      "monday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "tuesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "wednesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "thursday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "friday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "saturday": {
+        "enabled": true,
+        "dayType": "CUTOFF",
+        "startTime": "10:00",
+        "endTime": "17:30"
+      },
+      "sunday": {
+        "enabled": true,
+        "dayType": "WEEKOFF"
+      },
+      "createdAt": "2026-10-06T11:00:50.385000",
+      "updatedAt": "2026-10-06T11:00:50.385000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-06T11:00:50.385000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6adc4e8d0023f3c18dbf4848",
+      "weeklyOffPolicyCode": "VIJAYAWADA",
+      "name": "VIJAYAWADA",
+      "description": "VIJAYAWADA",
+      "monday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "tuesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "wednesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "thursday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "friday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "saturday": {
+        "enabled": true,
+        "dayType": "CUTOFF",
+        "startTime": "09:30",
+        "endTime": "17:00"
+      },
+      "sunday": {
+        "enabled": true,
+        "dayType": "WEEKOFF"
+      },
+      "createdAt": "2026-10-24T06:22:05.025000",
+      "updatedAt": "2026-10-24T06:22:05.025000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T06:22:05.025000",
+      "effectiveTo": null
+    },
+    {
+      "_id": "6adc4ebe0023f3c18dbf4849",
+      "weeklyOffPolicyCode": "SALEM",
+      "name": "SALEM",
+      "description": "SALEM",
+      "monday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "tuesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "wednesday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "thursday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "friday": {
+        "enabled": true,
+        "dayType": "WORKING"
+      },
+      "saturday": {
+        "enabled": true,
+        "dayType": "CUTOFF",
+        "startTime": "09:30",
+        "endTime": "17:00"
+      },
+      "sunday": {
+        "enabled": true,
+        "dayType": "WEEKOFF"
+      },
+      "createdAt": "2026-10-24T06:22:54.439000",
+      "updatedAt": "2026-10-24T06:22:54.439000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-24T06:22:54.439000",
+      "effectiveTo": null
+    }
+  ],
+  "attendance_policies": [
+    {
+      "_id": "6ac4d37729e34be07e20f5c7",
+      "attendancePolicyCode": "GENERAL_004",
+      "name": "CHENNAI HO POLICY",
+      "description": "CHENNAI ATTENDANCE POLICY",
+      "graceInMinutes": 5,
+      "graceOutMinutes": 5,
+      "minHoursForFullDay": 8.0,
+      "minHoursForHalfDay": 2.5,
+      "absentHoursThreshold": 2.0,
+      "lopHalfDayHours": 4.0,
+      "lopFullDayHours": 8.0,
+      "lateInThresholdMinutes": 3,
+      "earlyOutThresholdMinutes": 3,
+      "lateIncrementThreshold": 3,
+      "lateHalfDayThreshold": 3,
+      "lateFullDayThreshold": 6,
+      "permissionMinutes": 180,
+      "permissionPerMonth": 12,
+      "monthlyPermissionHours": 1.0,
+      "maxPermissionHoursPerMonth": 6.0,
+      "permissionExcessCarryForward": true,
+      "permissionLopThresholdMinutes": 240,
+      "permissionLopValue": 0.5,
+      "createdAt": "2026-10-06T10:54:47.547000",
+      "updatedAt": "2026-10-06T10:54:47.547000",
+      "createdBy": "0001",
+      "updatedBy": "0001",
+      "status": "Active",
+      "version": 1,
+      "isCurrent": true,
+      "effectiveFrom": "2026-10-06T10:54:47.547000",
+      "effectiveTo": null
+    }
+  ],
+  "leave_policies": [
+    {
+      "_id": "6ac4d45329e34be07e20f5c8",
+      "policyCode": "001",
+      "name": "GENERAL POLICY",
+      "description": null,
+      "effectiveFrom": "2026-01-01T00:00:00",
+      "permissionConversionEnabled": true,
+      "leaveCycleStartType": "DATE_OF_JOINING",
+      "rejectedLeaveAbsentLopDays": 1.5,
+      "leaveTypes": [
+        {
+          "code": "CL",
+          "name": "CASUAL LEAVE",
+          "enabled": true,
+          "annualEntitlement": 12.0,
+          "carryForwardEnabled": false,
+          "carryForwardLimit": 0.0,
+          "carryForwardType": "FLAT",
+          "expiryEnabled": true,
+          "expiryRule": "YEAR_END",
+          "joiningYearProrationEnabled": true,
+          "prorationRule": "MONTHLY_REDUCTION",
+          "anniversaryEligibilityEnabled": true,
+          "zeroBalanceApprovalAllowed": true,
+          "lopEnabled": true
+        },
+        {
+          "code": "SL",
+          "name": "SICK LEAVE",
+          "enabled": true,
+          "annualEntitlement": 12.0,
+          "carryForwardEnabled": false,
+          "carryForwardLimit": 0.0,
+          "carryForwardType": "FLAT",
+          "expiryEnabled": true,
+          "expiryRule": "YEAR_END",
+          "joiningYearProrationEnabled": true,
+          "prorationRule": "MONTHLY_REDUCTION",
+          "anniversaryEligibilityEnabled": true,
+          "zeroBalanceApprovalAllowed": true,
+          "lopEnabled": true
+        },
+        {
+          "code": "EL",
+          "name": "EARN LEAVE",
+          "enabled": true,
+          "annualEntitlement": 12.0,
+          "carryForwardEnabled": true,
+          "carryForwardLimit": 45.0,
+          "carryForwardType": "FLAT",
+          "expiryEnabled": false,
+          "expiryRule": "YEAR_END",
+          "joiningYearProrationEnabled": true,
+          "prorationRule": "MONTHLY_REDUCTION",
+          "anniversaryEligibilityEnabled": true,
+          "zeroBalanceApprovalAllowed": false,
+          "lopEnabled": true
+        }
+      ],
+      "version": 1,
+      "isCurrent": true,
+      "effectiveTo": null,
+      "status": "Active",
+      "createdAt": "2026-10-06T10:58:27.772000",
+      "updatedAt": "2026-10-06T10:58:27.772000",
+      "createdBy": null,
+      "updatedBy": null
+    }
+  ]
+}

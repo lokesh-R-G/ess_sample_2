@@ -1,0 +1,23 @@
+[
+  {
+    "_id": "6ad1ece7dfca17dd33bf53d4",
+    "employeeId": "13",
+    "companyId": "6ad1ce72dfca17dd33bf53c2",
+    "branchId": "6ad1cf3adfca17dd33bf53c3",
+    "departmentId": "6ad1d23cdfca17dd33bf53c8",
+    "designationId": "6ad1d25adfca17dd33bf53c9",
+    "dateOfJoining": "2026-04-01 00:00:00",
+    "employmentType": "Full-Time",
+    "reportingManagerEmployeeId": "6ac7365254ca7cb7903557d5",
+    "shiftId": "6ac4d56829e34be07e20f5ca",
+    "effectiveFrom": "2026-04-01 00:00:00",
+    "updatedAt": "2026-10-16 09:22:47.909000",
+    "updatedBy": "0001",
+    "status": "Active",
+    "createdAt": "2026-10-16 09:22:47.909000",
+    "createdBy": "0001",
+    "version": 1,
+    "isCurrent": true,
+    "effectiveTo": null
+  }
+]

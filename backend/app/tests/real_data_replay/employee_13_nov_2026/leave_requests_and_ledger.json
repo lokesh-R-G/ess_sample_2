@@ -1,0 +1,112 @@
+{
+  "leaves": [
+    {
+      "_id": "6b042d0aa5fe2016e58c385e",
+      "employeeId": "13",
+      "reportingManagerEmployeeId": "6",
+      "approvalType": "Leave",
+      "status": "APPROVED",
+      "requestData": {
+        "leaveType": "CL",
+        "fromDate": "2026-11-17",
+        "toDate": "2026-11-17",
+        "reason": " I am   not feeling well mam, today going to the hospital."
+      },
+      "createdAt": "2026-11-23T12:09:46.716000",
+      "updatedAt": "2026-11-23T12:22:49.466000",
+      "createdBy": null,
+      "updatedBy": null,
+      "isDeleted": false,
+      "approvedAt": "2026-11-23T12:22:49.466000",
+      "approvedBy": "6",
+      "employeeCode": null,
+      "employeeName": null,
+      "remarks": null
+    }
+  ],
+  "leave_ledgers": [
+    {
+      "_id": "6ae3228a53394ac2f0d73eee",
+      "employeeId": "13",
+      "employeeCode": "1089",
+      "calendarYear": 2026,
+      "leaveType": "CL",
+      "policyCode": "001",
+      "policyVersion": 1,
+      "openingBalance": 0.0,
+      "annualEntitlement": 12.0,
+      "anniversaryEntitlement": 0.0,
+      "carriedForward": 0.0,
+      "credited": 0.0,
+      "consumed": 0.0,
+      "availableBalance": 0.0,
+      "expired": 0.0,
+      "lopDays": 1.0,
+      "renewalDeduction": 0.0,
+      "totalAbsence": 0.0,
+      "payrollDivisor": 0.0,
+      "version": 2,
+      "createdAt": "2026-10-29T10:40:10.842000",
+      "updatedAt": "2026-11-23T12:22:49.499000",
+      "allocations": [
+        {
+          "date": "2026-11-17",
+          "approvalId": "6b042d0aa5fe2016e58c385e",
+          "allocated": 0.0,
+          "lop": 1.0,
+          "createdAt": "2026-11-23T12:22:49.499000"
+        }
+      ]
+    },
+    {
+      "_id": "6ae3228a53394ac2f0d73eef",
+      "employeeId": "13",
+      "employeeCode": "1089",
+      "calendarYear": 2026,
+      "leaveType": "SL",
+      "policyCode": "001",
+      "policyVersion": 1,
+      "openingBalance": 0.0,
+      "annualEntitlement": 12.0,
+      "anniversaryEntitlement": 0.0,
+      "carriedForward": 0.0,
+      "credited": 0.0,
+      "consumed": 0.0,
+      "availableBalance": 0.0,
+      "expired": 0.0,
+      "lopDays": 0.0,
+      "renewalDeduction": 0.0,
+      "totalAbsence": 0.0,
+      "payrollDivisor": 0.0,
+      "version": 1,
+      "createdAt": "2026-10-29T10:40:10.866000",
+      "updatedAt": "2026-10-29T10:40:10.866000",
+      "allocations": []
+    },
+    {
+      "_id": "6ae3228a53394ac2f0d73ef0",
+      "employeeId": "13",
+      "employeeCode": "1089",
+      "calendarYear": 2026,
+      "leaveType": "EL",
+      "policyCode": "001",
+      "policyVersion": 1,
+      "openingBalance": 0.0,
+      "annualEntitlement": 12.0,
+      "anniversaryEntitlement": 0.0,
+      "carriedForward": 0.0,
+      "credited": 0.0,
+      "consumed": 0.0,
+      "availableBalance": 0.0,
+      "expired": 0.0,
+      "lopDays": 0.0,
+      "renewalDeduction": 0.0,
+      "totalAbsence": 0.0,
+      "payrollDivisor": 0.0,
+      "version": 1,
+      "createdAt": "2026-10-29T10:40:10.888000",
+      "updatedAt": "2026-10-29T10:40:10.888000",
+      "allocations": []
+    }
+  ]
+}

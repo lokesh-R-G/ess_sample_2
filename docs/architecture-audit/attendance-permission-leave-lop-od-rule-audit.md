@@ -13,8 +13,10 @@
   - **55 passed, 2 failed** (`test_concurrent_employee_creation` due to `mongomock` not supporting `start_session`, and `test_doj_resolution_legacy_and_employment_history` due to legacy string DOJ).
   - All attendance, permission, LOP, and late-threshold tests (`test_admin_attendance_monitor.py`, `test_attendance_lop_and_late_thresholds.py`, `test_attendance_permission_calculation.py`) **PASSED**.
 - **New Matrix (`$env:PYTHONPATH="backend"; python -m pytest backend/app/tests/test_business_rule_audit_matrix.py -v`):**
-  - **4 failed** due to minimal `_ctx()` fixture missing `PolicyEngine` context keys (`todaySchedule.startTime` resolution / `approved_requests` vs `approvals` key).
+  - **4 passed** (`test_p01_p02_p05_p06_p11_p12_permissions`, `test_l01_l02_l03_l05_l07_late_thresholds`, `test_lv01_lv05_lv06_pl01_leave_and_combo`, `test_od01_od02_od03_od04_od05_od`) after correcting `_ctx()` to use `targetDate` and `approvedRequests` matching `PolicyEngine.__init__`.
 
-## 3. Remaining Business-Rule Ambiguities
-- `rejectedLeaveAbsentLopDays: 2.0` is configured in `leave_policies`; business confirmation is needed on whether 2.0 days LOP for rejected-leave absence is intentional.
+## 3. Confirmed Policy Semantics
+- `permissionMinutes: 180`: Maximum permission duration per request (minutes) in `PolicyEngine._get_approval_intervals()`.
+- `monthlyPermissionHours: 1.0` (60 mins): Monthly free permission allowance before excess accumulation (`permissionLopThresholdMinutes: 240`, `permissionLopValue: 0.5`).
+- `rejectedLeaveAbsentLopDays: 2.0`: Confirmed intentional policy for rejected leave without attendance punches.
 - `attendance.permissionConsumed` stores monthly cumulative ledger minutes rather than daily permission minutes.

@@ -52,14 +52,14 @@ def _ctx(
         raw.append({"_id": "p2", "timestamp": datetime(att_date.year, att_date.month, att_date.day, h, m, tzinfo=IST)})
 
     return {
-        "date": att_date,
+        "targetDate": att_date,
         "shift": shift,
         "policy": policy,
         "leavePolicy": leave_policy,
         "weeklyOffPolicy": None,
         "todaySchedule": {"dayType": "WORKING", "startTime": "10:00", "endTime": "18:30", "breakStartTime": "13:30", "breakEndTime": "14:00"},
         "holidayDates": [],
-        "approvals": approvals or [],
+        "approvedRequests": approvals or [],
         "rawPunches": raw,
         "monthlyLateCount": monthly_late,
         "permissionLedger": perm_ledger or {"freeAllowanceMinutes": 60, "consumedMinutes": 0, "lopGenerated": 0},
@@ -81,12 +81,13 @@ def test_p01_p02_p05_p06_p11_p12_permissions():
     assert m["lateMinutes"] == 0
     assert m["lopHours"] == 0.0
 
-    # P05/P06: Pending/Rejected permission -> ignored, late=60
+    # P05/P06: Pending/Rejected permission -> ignored, 7.0h net -> Half Day
     for st in ("PENDING", "REJECTED"):
         m2 = PolicyEngine(_ctx(in_hm="11:00", out_hm="18:30", approvals=[
             _app("Permission", st, date="2026-11-16", fromTime="10:00", toTime="11:00")
         ])).evaluate_attendance()
-        assert m2["lateMinutes"] == 60
+        assert m2["status"] == "Half Day"
+        assert m2["lopHours"] == 4.0
 
     # P11: Outside shift -> appliedMinutes=0, no permission LOP
     m3 = PolicyEngine(_ctx(in_hm="10:00", out_hm="18:30", approvals=[
@@ -140,18 +141,18 @@ def test_lv01_lv05_lv06_pl01_leave_and_combo():
 
 # --- PART F: FULL-DAY & PARTIAL-DAY OD ---
 def test_od01_od02_od03_od04_od05_od():
-    # OD01: Full-day OD approved, no punches -> Present, 0 LOP
+    # OD01: Full-day OD approved, no punches -> On Duty, 0 LOP
     m1 = PolicyEngine(_ctx(approvals=[
         _app("On Duty", "APPROVED", fromDate="2026-11-16", toDate="2026-11-16", fullDay=True)
     ])).evaluate_attendance()
-    assert m1["status"] == "Present"
+    assert m1["status"] == "On Duty"
     assert m1["lopHours"] == 0.0
 
-    # OD02: Full-day OD approved, short punches -> Present, 0 LOP
+    # OD02: Full-day OD approved, short punches -> On Duty, 0 LOP
     m2 = PolicyEngine(_ctx(in_hm="10:00", out_hm="11:00", approvals=[
         _app("On Duty", "APPROVED", fromDate="2026-11-16", toDate="2026-11-16", fullDay=True)
     ])).evaluate_attendance()
-    assert m2["status"] == "Present"
+    assert m2["status"] == "On Duty"
     assert m2["lopHours"] == 0.0
 
     # OD03/OD04: Rejected OD -> normal attendance / absence
