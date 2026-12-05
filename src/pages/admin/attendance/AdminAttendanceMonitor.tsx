@@ -5,6 +5,7 @@ import { format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns
 import { ChevronLeft, ChevronRight, AlertCircle, Clock, Smartphone, Download, FileText, Loader2 } from 'lucide-react';
 import { AdminPunchDetailMap } from '../../../components/attendance/AdminPunchDetailMap';
 import { downloadMasterAttendancePdf, downloadEmployeeAttendancePdf } from '../../../services/attendanceService';
+import { normalizeAttendanceStatus, extractPermissionDisplay } from '../../../utils/attendanceDisplay';
 
 export const AdminAttendanceMonitor: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -297,21 +298,28 @@ export const AdminAttendanceMonitor: React.FC = () => {
                   {days.map(day => {
                     const dateStr = format(day, 'yyyy-MM-dd');
                     const att = emp.attendance[dateStr];
-                    const status = att?.status || '-';
+                    const status = att ? normalizeAttendanceStatus(att.status) : '-';
                     const isLate = att?.isLate || false;
+                    const perm = att ? extractPermissionDisplay(att) : null;
                     
                     return (
                       <td key={dateStr} className="px-1 py-2 border-l border-neutral-100 text-center relative">
                         <button
                           onClick={() => att && setSelectedCell({ employeeId: emp.employeeId, date: dateStr, details: att, empDetails: emp })}
                           className={`w-full h-8 rounded flex items-center justify-center font-medium text-xs transition-transform hover:scale-105 relative ${getStatusColor(status, isLate)} ${!att ? 'cursor-default' : 'cursor-pointer'}`}
-                          title={att ? `${status === 'Leave' && att?.leaveType ? `Leave (${att.leaveType})` : status} ${isLate ? `(LATE: ${att.lateMinutes}m)` : ''}` : 'No Data'}
+                          title={att ? `${status === 'Leave' && att?.leaveType ? `Leave (${att.leaveType})` : status}${isLate ? ` (LATE: ${att.lateMinutes}m)` : ''}${perm?.isApplied ? ` • Permission Applied (${perm.appliedMinutes}m)` : ''}` : 'No Data'}
                         >
                           {getStatusAbbr(status, att?.leaveType)}
                           {isLate && (
                             <span 
                               className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-orange-500 ring-1 ring-white" 
                               title={`Late by ${att?.lateMinutes || 0} mins`} 
+                            />
+                          )}
+                          {perm?.isApplied && (
+                            <span
+                              className="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-blue-600 ring-1 ring-white"
+                              title={`Permission Applied (${perm.appliedMinutes}m)`}
                             />
                           )}
                         </button>
@@ -364,10 +372,32 @@ export const AdminAttendanceMonitor: React.FC = () => {
                 <div className="bg-neutral-50 p-4 rounded-xl space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-600">Final Status</span>
-                    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider ${getStatusColor(selectedCell.details.status, false)}`}>
-                      {selectedCell.details.status}
+                    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider ${getStatusColor(normalizeAttendanceStatus(selectedCell.details.status), false)}`}>
+                      {normalizeAttendanceStatus(selectedCell.details.status)}
                     </span>
                   </div>
+                  {(() => {
+                    const perm = extractPermissionDisplay(selectedCell.details);
+                    if (!perm.status) return null;
+                    return (
+                      <div className="flex justify-between items-center">
+                        <span className="text-neutral-600">Permission</span>
+                        {perm.isApplied ? (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">
+                            Permission Applied ({perm.appliedMinutes}m)
+                          </span>
+                        ) : perm.isOutsideShift ? (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">
+                            Approved (Outside Shift: {perm.outsideShiftMinutes}m)
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-neutral-200 text-neutral-700">
+                            Permission {perm.status}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                   
                   {selectedCell.details.isLate && (
                     <div className="flex justify-between items-center">

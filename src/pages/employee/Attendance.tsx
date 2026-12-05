@@ -6,6 +6,7 @@ import { DashboardLayout } from '../../components/layout';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isToday } from 'date-fns';
 import { AttendanceRecord, getMyAttendance } from '../../services/attendanceService';
 import { formatTimeIST } from '../../utils/datetime';
+import { extractPermissionDisplay } from '../../utils/attendanceDisplay';
 
 const statusConfig: Record<string, { bg: string; text: string; icon: React.ElementType; label: string }> = {
   'present': { bg: 'bg-emerald-100', text: 'text-emerald-700', icon: CheckCircle2, label: 'Present' },
@@ -314,6 +315,29 @@ export const Attendance: React.FC = () => {
                                 )}
                               </div>
                             ) : null}
+
+                            {(() => {
+                              const perm = extractPermissionDisplay(attendance);
+                              if (!perm.status) return null;
+                              return (
+                                <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-200">
+                                  <span className="text-sm text-blue-700">Permission</span>
+                                  {perm.isApplied ? (
+                                    <span className="text-sm font-semibold text-blue-800">
+                                      Permission Applied ({perm.appliedMinutes} mins)
+                                    </span>
+                                  ) : perm.isOutsideShift ? (
+                                    <span className="text-sm font-semibold text-amber-800">
+                                      Approved (Outside Shift: {perm.outsideShiftMinutes} mins)
+                                    </span>
+                                  ) : (
+                                    <span className="text-sm font-semibold text-neutral-700">
+                                      {perm.status}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                             
                             {attendance.isManualOverride && (inTimeStr || outTimeStr) && (
                                 <div className="mt-4 pt-4 border-t border-neutral-200 space-y-2">

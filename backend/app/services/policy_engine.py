@@ -301,14 +301,36 @@ class PolicyEngine:
                         excess_mins = 0.0
                         
                         if app_type == "Permission":
+                            s_str = self.schedule.get("startTime")
+                            e_str = self.schedule.get("endTime")
+                            s_dt = self._get_shift_datetime(s_str) if s_str else None
+                            e_dt = self._get_shift_datetime(e_str) if e_str else None
+                            if s_dt and e_dt and e_dt <= s_dt:
+                                e_dt += timedelta(days=1)
+
+                            if self.schedule.get("scheduleType") in ["HOLIDAY", "OFF"]:
+                                clipped_mins = 0.0
+                            elif s_dt and e_dt:
+                                c_start = max(start, s_dt)
+                                c_end = min(end, e_dt)
+                                clipped_mins = max(0.0, (c_end - c_start).total_seconds() / 60.0)
+                                start, end = c_start, c_end
+                            else:
+                                clipped_mins = req_mins
+
+                            outside_shift_mins = max(0.0, req_mins - clipped_mins)
                             max_per_request = getattr(self.policy, "permissionMinutes", 60)
-                            if req_mins > max_per_request:
-                                applied_mins = max_per_request
-                                excess_mins = req_mins - max_per_request
-                                # Limit the interval used for Late In forgiveness
+                            if clipped_mins > max_per_request:
+                                applied_mins = float(max_per_request)
+                                excess_mins = clipped_mins - max_per_request
                                 end = start + timedelta(minutes=applied_mins)
-                                
-                        if app_type in ["Permission", "On Duty", "Leave"]:
+                            else:
+                                applied_mins = clipped_mins
+                                excess_mins = 0.0
+                        else:
+                            outside_shift_mins = 0.0
+
+                        if app_type in ["Permission", "On Duty", "Leave"] and applied_mins > 0:
                             intervals.append({"start": start, "end": end, "type": app_type})
                         
                         snapshot_item = {
@@ -321,7 +343,9 @@ class PolicyEngine:
                             "toTime": to_time_str,
                             "fullDay": False,
                             "requestedMinutes": req_mins,
+                            "approvedMinutes": req_mins,
                             "appliedMinutes": applied_mins,
+                            "outsideShiftMinutes": outside_shift_mins,
                             "excessMinutes": excess_mins
                         }
                         if app_type == "Leave" and rd.get("leaveType"):

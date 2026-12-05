@@ -74,22 +74,58 @@ class ApprovalService:
         if data.approvalType == "Permission":
             rd = data.requestData
             if rd.get("fromTime") and rd.get("toTime"):
+                from app.utils.time_utils import parse_to_24h
                 try:
-                    f_dt = datetime.strptime(rd["fromTime"], "%H:%M")
-                    t_dt = datetime.strptime(rd["toTime"], "%H:%M")
-                    mins = (t_dt - f_dt).total_seconds() / 60.0
-                    if mins > 0:
-                        dt_val = rd.get("date") or rd.get("fromDate") or ""
-                        if len(dt_val) >= 7:
-                            month_str = dt_val[:7]
-                            from app.attendance_v2.services.permission_ledger_service import PermissionLedgerService
-                            pls = PermissionLedgerService(self.db)
-                            await pls.validate_permission_limit(data.employeeId, month_str, mins)
-                except Exception as e:
-                    # Reraise HTTPException to allow it to propagate to the frontend
-                    if isinstance(e, HTTPException):
-                        raise e
-                    pass
+                    rd["fromTime"] = parse_to_24h(str(rd["fromTime"]))
+                    rd["toTime"] = parse_to_24h(str(rd["toTime"]))
+                except ValueError as ve:
+                    raise HTTPException(status_code=400, detail=f"Invalid permission time format: {ve}")
+
+                f_dt = datetime.strptime(rd["fromTime"], "%H:%M")
+                t_dt = datetime.strptime(rd["toTime"], "%H:%M")
+                mins = (t_dt - f_dt).total_seconds() / 60.0
+                if mins <= 0:
+                    raise HTTPException(status_code=400, detail="Permission end time must be after start time.")
+
+                dt_val = rd.get("date") or rd.get("fromDate") or ""
+                if len(dt_val) >= 10:
+                    try:
+                        from datetime import date as date_cls
+                        from app.attendance_v2.services.context_resolver import AttendanceContextResolver
+                        req_date = date_cls.fromisoformat(dt_val[:10])
+                        resolver = AttendanceContextResolver(self.db)
+                        emp_doc = await self.db.employees.find_one({"employeeId": data.employeeId, "isCurrent": True}) or await self.db.employees.find_one({"employeeId": data.employeeId})
+                        emp_code = emp_doc.get("employeeCode") if emp_doc else None
+                        if emp_code:
+                            ctx = await resolver.resolve_context(emp_code, req_date, employee_id=data.employeeId)
+                            if ctx and ctx.get("shift"):
+                                from app.services.policy_engine import PolicyEngine
+                                eng = PolicyEngine(ctx)
+                                s_start = eng.schedule.get("startTime")
+                                s_end = eng.schedule.get("endTime")
+                                if s_start and s_end:
+                                    s_dt = eng._get_shift_datetime(s_start)
+                                    e_dt = eng._get_shift_datetime(s_end)
+                                    if e_dt and s_dt and e_dt <= s_dt:
+                                        e_dt += timedelta(days=1)
+                                    p_s = eng._get_shift_datetime(rd["fromTime"])
+                                    p_e = eng._get_shift_datetime(rd["toTime"])
+                                    if s_dt and e_dt and p_s and p_e:
+                                        if min(p_e, e_dt) <= max(p_s, s_dt):
+                                            raise HTTPException(
+                                                status_code=400,
+                                                detail=f"Permission {rd['fromTime']}-{rd['toTime']} has no overlap with effective shift {s_start}-{s_end}."
+                                            )
+                    except HTTPException:
+                        raise
+                    except Exception:
+                        pass
+
+                if len(dt_val) >= 7:
+                    month_str = dt_val[:7]
+                    from app.attendance_v2.services.permission_ledger_service import PermissionLedgerService
+                    pls = PermissionLedgerService(self.db)
+                    await pls.validate_permission_limit(data.employeeId, month_str, mins)
 
         model = ApprovalModel(
             employeeId=data.employeeId,

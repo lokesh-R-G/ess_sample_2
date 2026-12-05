@@ -98,6 +98,9 @@ async def get_attendance_monitor(
                     "holiday": 0,
                     "weekOff": 0,
                     "lop": 0,
+                    "lopHours": 0.0,
+                    "lopDays": 0.0,
+                    "halfDays": 0,
                     "lateCount": 0
                 }
             }
@@ -120,6 +123,29 @@ async def get_attendance_monitor(
         status = att.get("status", "Unknown")
         late_mins = att.get("lateMinutes", 0)
         
+        lop_hours = att.get("lopHours")
+        lop_days = att.get("lopDays")
+        if lop_days is None and isinstance(lop_hours, (int, float)):
+            lop_days = round(float(lop_hours) / 8.0, 4)
+
+        approvals = att.get("approvalSnapshot", [])
+        perm_snaps = [a for a in approvals if (a.get("type") or a.get("approvalType") or "").upper() == "PERMISSION"]
+        perm_info = None
+        if perm_snaps:
+            req_m = sum(float(p.get("requestedMinutes") or 0) for p in perm_snaps)
+            app_m = sum(float(p.get("appliedMinutes") or 0) for p in perm_snaps)
+            out_m = sum(float(p.get("outsideShiftMinutes") or 0) for p in perm_snaps)
+            appr_m = sum(float(p.get("approvedMinutes") or p.get("requestedMinutes") or 0) for p in perm_snaps)
+            p_status = next((p.get("status") for p in perm_snaps if p.get("status") == "APPROVED"), perm_snaps[0].get("status"))
+            perm_info = {
+                "status": p_status,
+                "isApplied": p_status == "APPROVED" and app_m > 0,
+                "requestedMinutes": req_m,
+                "approvedMinutes": appr_m,
+                "appliedMinutes": app_m,
+                "outsideShiftMinutes": out_m,
+            }
+
         # Build cell details safely
         cell = {
             "status": status,
@@ -129,6 +155,12 @@ async def get_attendance_monitor(
             "outTime": att.get("outTime"),
             "workHours": att.get("workHours"),
             "expectedWorkingHours": att.get("expectedWorkingHours"),
+            "lopHours": lop_hours,
+            "lopDays": lop_days,
+            "lopReason": att.get("lopReason"),
+            "halfDayCount": att.get("halfDayCount"),
+            "permission": perm_info,
+            "approvalSnapshot": approvals,
             "shiftCode": att.get("shiftCode"),
             "actualStartTime": att.get("actualStartTime"),
             "scheduleType": att.get("scheduleType"),
@@ -139,7 +171,6 @@ async def get_attendance_monitor(
         }
         
         # Check leave info in approval snapshot or attendance doc
-        approvals = att.get("approvalSnapshot", [])
         for app in approvals:
             app_type = (app.get("type") or app.get("approvalType") or "").upper()
             if app_type == "LEAVE":
@@ -149,14 +180,22 @@ async def get_attendance_monitor(
                 
         emp_map[emp_id]["attendance"][date_str] = cell
         
-        # Update frontend summary (fallback if leave ledger is missing)
+        # Update frontend summary
         s = emp_map[emp_id]["summary"]
         if status == "Present": s["present"] += 1
         elif status == "Absent": s["absent"] += 1
         elif status == "Leave": s["leaveAvailed"] += 1
         elif status == "Holiday": s["holiday"] += 1
         elif status == "Week Off": s["weekOff"] += 1
-        elif status == "LOP": s["lop"] += 1
+        elif status == "Half Day": s["halfDays"] += 1
+
+        if isinstance(lop_hours, (int, float)) and lop_hours > 0:
+            s["lopHours"] = round(s["lopHours"] + float(lop_hours), 4)
+        if isinstance(lop_days, (int, float)) and lop_days > 0:
+            s["lopDays"] = round(s["lopDays"] + float(lop_days), 4)
+            s["lop"] = round(s["lopDays"], 2)
+        elif status == "LOP" and lop_hours is None:
+            s["lop"] += 1
         
         if late_mins > 0:
             s["lateCount"] += 1
