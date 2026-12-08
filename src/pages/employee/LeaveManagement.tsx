@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar as CalendarIcon, MapPin, Plus, Clock, CheckCircle, XCircle, AlertCircle, Send, FileText } from 'lucide-react';
 import { GlassCard, AnimatedButton, StatusBadge, Modal, Input, Select } from '../../components/ui';
+import { submitRevocation, formatApprovalStatusLabel } from '../../services/revocationService';
 import { DashboardLayout } from '../../components/layout';
 import { DonutChart } from '../../components/charts';
 import { createLeaveRequest, getLeaveData, LeaveApplication, LeaveBalanceItem } from '../../services/leaveService';
@@ -240,10 +241,29 @@ export const LeaveManagement: React.FC = () => {
                   {leaveApplications.map((app) => (
                     <div key={app.id || app._id} className="flex justify-between items-center p-4 bg-neutral-50 rounded-xl border border-neutral-200">
                       <div>
-                        <div className="font-medium">{app.requestData?.leaveType || 'Leave'} <StatusBadge status={statusColors[app.status]} label={app.status} size="sm" /></div>
+                        <div className="font-medium">{app.requestData?.leaveType || 'Leave'} <StatusBadge status={statusColors[app.status] || 'default'} label={formatApprovalStatusLabel(app.status)} size="sm" /></div>
                         <div className="text-sm text-neutral-500">{app.requestData?.fromDate} to {app.requestData?.toDate}</div>
                       </div>
-                      <div className="text-xs text-neutral-400">{new Date(app.createdAt || Date.now()).toLocaleDateString()}</div>
+                      <div className="flex items-center gap-3">
+                        <div className="text-xs text-neutral-400">{new Date(app.createdAt || Date.now()).toLocaleDateString()}</div>
+                        {(app.status === 'PENDING' || app.status === 'APPROVED') && (
+                          <button
+                            onClick={async () => {
+                              const reason = window.prompt('Enter revocation reason:');
+                              if (!reason || !reason.trim()) return;
+                              try {
+                                await submitRevocation(app.id || app._id, reason.trim());
+                                window.location.reload();
+                              } catch (err: any) {
+                                alert(err?.response?.data?.detail || 'Failed to submit revocation');
+                              }
+                            }}
+                            className="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded border border-red-200"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -261,12 +281,29 @@ export const LeaveManagement: React.FC = () => {
                       {approvalRequests.filter(r => r.approvalType === 'Permission').map(app => (
                         <div key={app.id} className="flex justify-between items-center p-4 bg-neutral-50 rounded-xl border border-neutral-200">
                           <div>
-                            <div className="font-medium">{app.requestData.date} <StatusBadge status={statusColors[app.status]} label={app.status} size="sm" /></div>
+                            <div className="font-medium">{app.requestData.date} <StatusBadge status={statusColors[app.status] || 'default'} label={formatApprovalStatusLabel(app.status)} size="sm" /></div>
                             <div className="text-sm text-neutral-500">{app.requestData.fromTime} - {app.requestData.toTime} ({calcDuration(app.requestData.fromTime, app.requestData.toTime)} mins)</div>
                             <div className="text-xs italic text-neutral-500 mt-1">"{app.remarks}"</div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-right flex items-center gap-3">
                             <div className="text-xs text-neutral-400">Submitted: {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : ''}</div>
+                            {(app.status === 'PENDING' || app.status === 'APPROVED') && (
+                              <button
+                                onClick={async () => {
+                                  const reason = window.prompt('Enter revocation reason:');
+                                  if (!reason || !reason.trim()) return;
+                                  try {
+                                    await submitRevocation(app.id, reason.trim());
+                                    window.location.reload();
+                                  } catch (err: any) {
+                                    alert(err?.response?.data?.detail || 'Failed to submit revocation');
+                                  }
+                                }}
+                                className="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded border border-red-200"
+                              >
+                                Revoke
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -393,9 +430,28 @@ export const LeaveManagement: React.FC = () => {
                           <td className="py-3 px-4 text-neutral-600">{app.requestData.date || app.requestData.fromDate} {app.requestData.toDate && app.requestData.toDate !== app.requestData.fromDate ? `to ${app.requestData.toDate}` : ''}</td>
                           <td className="py-3 px-4 text-neutral-600">{app.requestData.fromTime ? `${app.requestData.fromTime} - ${app.requestData.toTime}` : (app.approvalType === 'On Duty' ? 'Full Day' : '-')}</td>
                           <td className="py-3 px-4 text-neutral-600 truncate max-w-[200px]" title={app.remarks}>{app.remarks}</td>
-                          <td className="py-3 px-4"><StatusBadge status={statusColors[app.status] || 'default'} label={app.status} size="sm" /></td>
+                          <td className="py-3 px-4"><StatusBadge status={statusColors[app.status] || 'default'} label={formatApprovalStatusLabel(app.status)} size="sm" /></td>
                           <td className="py-3 px-4 text-neutral-500">{app.createdAt ? new Date(app.createdAt).toLocaleString() : ''}</td>
-                          <td className="py-3 px-4 text-neutral-500">{app.approvedBy || '-'}</td>
+                          <td className="py-3 px-4 text-neutral-500 flex items-center gap-2">
+                            <span>{app.approvedBy || '-'}</span>
+                            {(app.approvalType === 'Leave' || app.approvalType === 'Permission') && (app.status === 'PENDING' || app.status === 'APPROVED') && (
+                              <button
+                                onClick={async () => {
+                                  const reason = window.prompt('Enter revocation reason:');
+                                  if (!reason || !reason.trim()) return;
+                                  try {
+                                    await submitRevocation(app.id, reason.trim());
+                                    window.location.reload();
+                                  } catch (err: any) {
+                                    alert(err?.response?.data?.detail || 'Failed to submit revocation');
+                                  }
+                                }}
+                                className="px-2 py-1 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded border border-red-200"
+                              >
+                                Revoke
+                              </button>
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {approvalRequests.length === 0 && (

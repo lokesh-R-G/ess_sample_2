@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { decideRevocation, formatApprovalStatusLabel } from '../../services/revocationService';
 import { GlassCard, AnimatedButton, StatusBadge, Modal, Input } from '../../components/ui';
 import { approvalService } from '../../services/approvalService';
 
@@ -96,13 +97,22 @@ export const AdminLeaveApprovals: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <StatusBadge 
-                        status={req.status === 'APPROVED' ? 'success' : req.status === 'REJECTED' ? 'error' : 'warning'} 
-                        label={req.status} 
+                        status={req.status === 'APPROVED' ? 'success' : req.status === 'REJECTED' || req.status === 'REVOKED' ? 'error' : 'warning'} 
+                        label={formatApprovalStatusLabel(req.status)} 
                       />
                     </td>
                     <td className="py-3 px-4 flex gap-2">
-                      <AnimatedButton size="sm" onClick={() => setActionModal({isOpen: true, wfId: req.id, action: 'APPROVE', remarks: ''})}>Approve</AnimatedButton>
-                      <AnimatedButton variant="secondary" size="sm" onClick={() => setActionModal({isOpen: true, wfId: req.id, action: 'REJECT', remarks: ''})}>Reject</AnimatedButton>
+                      {req.status === 'REVOCATION_PENDING' ? (
+                        <>
+                          <AnimatedButton size="sm" onClick={async () => { await decideRevocation(req.id, 'APPROVED'); window.location.reload(); }}>Approve Revocation</AnimatedButton>
+                          <AnimatedButton variant="secondary" size="sm" onClick={async () => { await decideRevocation(req.id, 'REJECTED'); window.location.reload(); }}>Reject Revocation</AnimatedButton>
+                        </>
+                      ) : (
+                        <>
+                          <AnimatedButton size="sm" onClick={() => setActionModal({isOpen: true, wfId: req.id, action: 'APPROVE', remarks: ''})}>Approve</AnimatedButton>
+                          <AnimatedButton variant="secondary" size="sm" onClick={() => setActionModal({isOpen: true, wfId: req.id, action: 'REJECT', remarks: ''})}>Reject</AnimatedButton>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}

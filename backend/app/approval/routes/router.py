@@ -118,3 +118,41 @@ async def get_employee_requests(
     user: dict = Depends(get_current_user)
 ):
     return await controller.get_employee_requests(emp_id, status)
+
+
+@router.post("/{approval_id}/revoke")
+async def submit_revocation(
+    approval_id: str,
+    payload: dict,
+    controller: ApprovalController = Depends(get_controller),
+    user: dict = Depends(get_current_user),
+):
+    from app.approval.services.revocation_service import RevocationService
+    actor_emp_id = user.get("employeeId") or user.get("empId")
+    if not actor_emp_id:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail="Could not resolve employeeId")
+    svc = RevocationService(controller.service.db)
+    return await svc.submit_revocation(approval_id, str(actor_emp_id), payload.get("reason", ""))
+
+
+@router.post("/{approval_id}/revoke/decide")
+async def decide_revocation(
+    approval_id: str,
+    payload: dict,
+    controller: ApprovalController = Depends(get_controller),
+    user: dict = Depends(get_current_user),
+):
+    from app.approval.services.revocation_service import RevocationService
+    role = (user.get("role") or "").lower()
+    role_id = (user.get("roleId") or "").lower()
+    is_admin = role in ["super admin", "admin", "hr"] or role_id in ["super_admin", "admin", "hr"]
+    approver_emp_id = user.get("employeeId") or user.get("empId")
+    svc = RevocationService(controller.service.db)
+    return await svc.decide_revocation(
+        approval_id,
+        str(approver_emp_id),
+        payload.get("decision", ""),
+        payload.get("remarks", ""),
+        is_hr_admin=is_admin,
+    )
