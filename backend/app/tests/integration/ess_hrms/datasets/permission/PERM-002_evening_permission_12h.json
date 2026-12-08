@@ -1,0 +1,40 @@
+{
+  "testCaseId": "PERM-002",
+  "category": "permission",
+  "description": "Employee requests evening permission using 12-hour AM/PM format",
+  "employee": {
+    "employeeId": "11",
+    "employeeCode": "426002"
+  },
+  "date": "2026-11-11",
+  "request": {
+    "type": "PERMISSION",
+    "date": "2026-11-11",
+    "fromTime": "05:30 PM",
+    "toTime": "06:30 PM",
+    "timezone": "Asia/Kolkata",
+    "reason": "Personal work"
+  },
+  "attendanceLogs": [
+    {
+      "timestamp": "2026-11-11T09:05:00+05:30",
+      "type": "IN"
+    },
+    {
+      "timestamp": "2026-11-11T17:30:00+05:30",
+      "type": "OUT"
+    }
+  ],
+  "leaveRequests": [],
+  "permissionRequests": [
+    {
+      "date": "2026-11-11",
+      "fromTime": "17:30",
+      "toTime": "18:30",
+      "status": "APPROVED",
+      "reason": "Personal work"
+    }
+  ],
+  "onDutyRequests": [],
+  "manualAttendanceEntries": []
+}

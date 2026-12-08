@@ -1,0 +1,24 @@
+{
+  "testCaseId": "LEAVE-001",
+  "category": "leave",
+  "description": "Approved full-day leave with no punches",
+  "employee": {
+    "employeeId": "11",
+    "employeeCode": "426002"
+  },
+  "date": "2026-11-10",
+  "attendanceLogs": [],
+  "leaveRequests": [
+    {
+      "leaveType": "CL",
+      "fromDate": "2026-11-10",
+      "toDate": "2026-11-10",
+      "status": "APPROVED",
+      "isHalfDay": false,
+      "reason": "Casual leave"
+    }
+  ],
+  "permissionRequests": [],
+  "onDutyRequests": [],
+  "manualAttendanceEntries": []
+}

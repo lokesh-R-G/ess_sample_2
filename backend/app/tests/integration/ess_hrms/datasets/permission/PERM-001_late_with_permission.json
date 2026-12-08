@@ -1,0 +1,32 @@
+{
+  "testCaseId": "PERM-001",
+  "category": "permission",
+  "description": "Late arrival with approved morning permission",
+  "employee": {
+    "employeeId": "11",
+    "employeeCode": "426002"
+  },
+  "date": "2026-11-09",
+  "attendanceLogs": [
+    {
+      "timestamp": "2026-11-09T11:00:00+05:30",
+      "type": "IN"
+    },
+    {
+      "timestamp": "2026-11-09T18:05:00+05:30",
+      "type": "OUT"
+    }
+  ],
+  "leaveRequests": [],
+  "permissionRequests": [
+    {
+      "date": "2026-11-09",
+      "fromTime": "09:00",
+      "toTime": "11:00",
+      "status": "APPROVED",
+      "reason": "Personal work"
+    }
+  ],
+  "onDutyRequests": [],
+  "manualAttendanceEntries": []
+}

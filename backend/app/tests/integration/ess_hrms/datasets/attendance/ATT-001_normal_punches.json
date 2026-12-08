@@ -1,0 +1,24 @@
+{
+  "testCaseId": "ATT-001",
+  "category": "attendance",
+  "description": "Employee attendance with normal IN/OUT punches",
+  "employee": {
+    "employeeId": "11",
+    "employeeCode": "426002"
+  },
+  "date": "2026-11-06",
+  "attendanceLogs": [
+    {
+      "timestamp": "2026-11-06T09:05:00+05:30",
+      "type": "IN"
+    },
+    {
+      "timestamp": "2026-11-06T18:10:00+05:30",
+      "type": "OUT"
+    }
+  ],
+  "leaveRequests": [],
+  "permissionRequests": [],
+  "onDutyRequests": [],
+  "manualAttendanceEntries": []
+}
