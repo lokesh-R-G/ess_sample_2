@@ -30,7 +30,13 @@ class BaseRepository(Generic[T]):
         data["isCurrent"] = data.get("isCurrent", True)
         if data.get("effectiveFrom") == "":
             raise ValueError("effectiveFrom cannot be an empty string")
-        data["effectiveFrom"] = data.get("effectiveFrom") or data.get("dateOfJoining") or now
+        if self.collection.name in ("employees", "employee_employment_histories"):
+            resolved_effective_from = data.get("effectiveFrom") or data.get("dateOfJoining")
+            if not resolved_effective_from:
+                raise ValueError("effectiveFrom or dateOfJoining is required")
+            data["effectiveFrom"] = resolved_effective_from
+        else:
+            data["effectiveFrom"] = data.get("effectiveFrom") or now
         if isinstance(data["effectiveFrom"], str):
             data["effectiveFrom"] = datetime.fromisoformat(data["effectiveFrom"])
         if data["effectiveFrom"].tzinfo is None:
@@ -110,7 +116,13 @@ class BaseRepository(Generic[T]):
                     data["isCurrent"] = True
                     if data.get("effectiveFrom") == "":
                         raise ValueError("effectiveFrom cannot be an empty string")
-                    data["effectiveFrom"] = data.get("effectiveFrom") or data.get("dateOfJoining") or now
+                    if self.collection.name in ("employees", "employee_employment_histories"):
+                        resolved_effective_from = data.get("effectiveFrom") or data.get("dateOfJoining")
+                        if not resolved_effective_from:
+                            raise ValueError("effectiveFrom or dateOfJoining is required")
+                        data["effectiveFrom"] = resolved_effective_from
+                    else:
+                        data["effectiveFrom"] = data.get("effectiveFrom") or now
                     if isinstance(data["effectiveFrom"], str):
                         data["effectiveFrom"] = datetime.fromisoformat(data["effectiveFrom"])
                     if data["effectiveFrom"].tzinfo is None:

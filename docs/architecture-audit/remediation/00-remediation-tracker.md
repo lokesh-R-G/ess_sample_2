@@ -13,6 +13,8 @@
 | Backend `pytest` (baseline) | `python -m pytest backend/app/tests/ -q --tb=no` | `75 passed, 3 failed` | Pre-existing failures: `test_concurrent_employee_creation`, `test_doj_resolution_legacy_and_employment_history`, `test_http_endpoints_revoke_and_decide` |
 | Backend `pytest` (post-Phase 1) | `python -m pytest backend/app/tests/ -q --tb=no` | `76 passed, 3 failed` | 0 new regressions |
 | Phase 1 Security & RBAC | `python -m pytest backend/app/tests/test_phase1_security_rbac.py -v` | `3 passed` | Exit code 0 |
+| Backend `pytest` (post-Phase 2) | `python -m pytest backend/app/tests/ -q --tb=no` | `80 passed, 3 failed` | 0 new regressions (same 3 pre-existing failures) |
+| Phase 2 Data Integrity | `python -m pytest backend/app/tests/test_phase2_data_integrity.py -v` | `2 passed` | Exit code 0 |
 | Frontend TypeScript | `npx tsc --noEmit` | `PASSED` | Exit code 0 |
 
 ---
