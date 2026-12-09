@@ -43,9 +43,9 @@ async def sync_my_data(
 
     print("Sync triggered for:", user.empId)
 
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
     if not user.lastSyncAt:
-        from_date = datetime.utcnow() - timedelta(days=90)
+        from_date = datetime.now(timezone.utc) - timedelta(days=90)
     else:
         from_date = user.lastSyncAt - timedelta(minutes=5)
 

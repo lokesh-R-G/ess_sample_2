@@ -42,11 +42,21 @@ async def run_annual_leave_reset():
     async for emp in cursor:
         emp_id = emp["employeeId"]
         emp_code = emp.get("employeeCode", "UNKNOWN")
-        doj_str = emp.get("dateOfJoining")
-        if not doj_str:
+        doj_val = emp.get("dateOfJoining") or emp.get("dateOfJoin")
+        if not doj_val:
+            hist = await db.employee_employment_histories.find_one(
+                {"employeeId": emp_id, "isCurrent": True, "deletedAt": None},
+                {"dateOfJoining": 1},
+            )
+            if hist:
+                doj_val = hist.get("dateOfJoining")
+        if not doj_val:
             continue
-            
-        doj = datetime.strptime(doj_str, "%Y-%m-%d").date()
+
+        if isinstance(doj_val, datetime):
+            doj = doj_val.date()
+        else:
+            doj = datetime.strptime(str(doj_val)[:10], "%Y-%m-%d").date()
         anniversary_date = date(doj.year + 1, doj.month, doj.day)
         
         for lt_code, config in leave_types_config.items():

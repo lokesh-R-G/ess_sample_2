@@ -287,7 +287,7 @@ class EmployeeRepository(BaseRepository[EmployeeModel]):
             status_match["$or"] = [
                 {"status": "Active"},
                 {"effectiveDeactivationDate": None},
-                {"effectiveDeactivationDate": {"$gt": datetime.utcnow()}}
+                {"effectiveDeactivationDate": {"$gt": datetime.now(timezone.utc)}}
             ]
 
         if cycle_end:

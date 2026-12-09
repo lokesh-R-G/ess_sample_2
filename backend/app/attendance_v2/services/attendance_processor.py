@@ -233,7 +233,7 @@ class AttendanceProcessor:
         Manually recalculates attendance over a specified date range.
         Orchestrates exactly the same pipeline as the dirty queue processing.
         """
-        start_time = datetime.now()
+        start_time = datetime.now(timezone.utc)
         
         # Process eligible employees (Active OR Inactive with effectiveDeactivationDate > from_date)
         from_dt_utc = datetime.combine(from_date, datetime.min.time(), tzinfo=timezone.utc)

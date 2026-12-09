@@ -28,7 +28,11 @@ class BaseRepository(Generic[T]):
         data["status"] = data.get("status", "Active")
         data["version"] = data.get("version", 1)
         data["isCurrent"] = data.get("isCurrent", True)
-        data["effectiveFrom"] = data.get("effectiveFrom") or now
+        if data.get("effectiveFrom") == "":
+            raise ValueError("effectiveFrom cannot be an empty string")
+        data["effectiveFrom"] = data.get("effectiveFrom") or data.get("dateOfJoining") or now
+        if isinstance(data["effectiveFrom"], str):
+            data["effectiveFrom"] = datetime.fromisoformat(data["effectiveFrom"])
         if data["effectiveFrom"].tzinfo is None:
             data["effectiveFrom"] = data["effectiveFrom"].replace(tzinfo=timezone.utc)
         if "effectiveTo" in data and data["effectiveTo"] is not None:
@@ -104,7 +108,11 @@ class BaseRepository(Generic[T]):
                     data["createdBy"] = user_id
                     data["version"] = 1
                     data["isCurrent"] = True
-                    data["effectiveFrom"] = data.get("effectiveFrom") or now
+                    if data.get("effectiveFrom") == "":
+                        raise ValueError("effectiveFrom cannot be an empty string")
+                    data["effectiveFrom"] = data.get("effectiveFrom") or data.get("dateOfJoining") or now
+                    if isinstance(data["effectiveFrom"], str):
+                        data["effectiveFrom"] = datetime.fromisoformat(data["effectiveFrom"])
                     if data["effectiveFrom"].tzinfo is None:
                         data["effectiveFrom"] = data["effectiveFrom"].replace(tzinfo=timezone.utc)
                     data["effectiveTo"] = None
