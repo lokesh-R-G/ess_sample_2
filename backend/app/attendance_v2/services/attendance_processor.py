@@ -195,13 +195,19 @@ class AttendanceProcessor:
             raise e
 
     async def process_batch(self):
+        import uuid
+        await self.dirty_queue.recover_abandoned_processing()
         # 1. Fetch pending queue items
         pending_items = await self.dirty_queue.get_pending_records()
         if not pending_items:
             return 0
             
+        worker_id = str(uuid.uuid4())
         processed_count = 0
         for item in pending_items:
+            if not await self.dirty_queue.claim_record(item.dirtyId, worker_id):
+                continue
+
             emp_id = item.employeeId
             emp_code = getattr(item, 'employeeCode', None)
             machine_id = getattr(item, 'machineId', None)
@@ -217,14 +223,12 @@ class AttendanceProcessor:
             from_date = datetime.fromisoformat(item.fromDate).date() if isinstance(item.fromDate, str) else item.fromDate.date()
             to_date = datetime.fromisoformat(item.toDate).date() if isinstance(item.toDate, str) else item.toDate.date()
             
-            await self.dirty_queue.mark_processing(item.dirtyId)
-            
             try:
                 await self._process_employee_range(emp_id, emp_code, from_date, to_date, force=True, machine_id=machine_id)
-                await self.dirty_queue.mark_completed(item.dirtyId)
+                await self.dirty_queue.mark_completed(item.dirtyId, worker_id=worker_id)
                 processed_count += 1
-            except Exception:
-                await self.dirty_queue.mark_failed(item.dirtyId, "Failed processing range")
+            except Exception as exc:
+                await self.dirty_queue.mark_failed(item.dirtyId, str(exc))
                 
         return processed_count
         

@@ -110,6 +110,7 @@ async def run_attendance_calculation():
     processor = AttendanceProcessor(db)
     try:
         await processor.process_range(from_date=from_date, to_date=to_date, force=True)
+        await processor.process_batch()
     except Exception as e:
         logger.error(f"ATTENDANCE_CALCULATION failed: {e}")
 

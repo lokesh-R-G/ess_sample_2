@@ -130,6 +130,15 @@ async def approve_leave(req_id: str, _admin=Depends(require_permission("leave.ap
     canonical_emp_id = emp.get("employeeId") if emp else None
 
     if canonical_emp_id and from_date_str and to_date_str:
+        from app.attendance_v2.services.dirty_queue_service import DirtyQueueService
+        await DirtyQueueService(db).push(
+            employee_id=canonical_emp_id,
+            employee_code=emp_id or "",
+            from_date=str(from_date_str)[:10],
+            to_date=str(to_date_str)[:10],
+            reason=f"V1 {req_type} approved",
+            trigger="LEAVE_APPROVAL",
+        )
         try:
             current_date = datetime.strptime(from_date_str, "%Y-%m-%d").date()
             end_date = datetime.strptime(to_date_str, "%Y-%m-%d").date()

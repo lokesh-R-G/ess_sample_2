@@ -102,13 +102,18 @@ class CorrectionLogService:
         if not calc_to:
             calc_to = datetime.now()
             
+        from_val = original_doc.get("effectiveFrom")
+        from_str = from_val.strftime("%Y-%m-%d") if isinstance(from_val, datetime) else str(from_val)[:10]
+        to_str = calc_to.strftime("%Y-%m-%d") if isinstance(calc_to, datetime) else str(calc_to)[:10]
+
         for emp in active_employees:
-            await self.dirty_queue.mark_dirty(
-                emp_id=emp["employeeId"],
-                from_date=original_doc.get("effectiveFrom"),
-                to_date=calc_to,
-                source="HISTORICAL_CORRECTION",
-                reason=data.reason
+            await self.dirty_queue.push(
+                employee_id=emp["employeeId"],
+                employee_code=emp.get("employeeCode", ""),
+                from_date=from_str,
+                to_date=to_str,
+                reason=data.reason,
+                trigger="HISTORICAL_CORRECTION",
             )
             
         return correction.model_dump()

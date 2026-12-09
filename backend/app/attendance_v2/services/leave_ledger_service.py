@@ -10,52 +10,40 @@ class LeaveLedgerService:
         self.db = db
 
     async def _get_employee_doj(self, emp_id: str):
-        # 1. Check root employee doc (legacy / seeded compatibility)
-        emp = await self.db.employees.find_one({"employeeId": emp_id, "isCurrent": True})
-        if emp:
-            doj_val = emp.get("dateOfJoining") or emp.get("dateOfJoin")
-            if doj_val:
-                if isinstance(doj_val, datetime):
-                    return doj_val.date()
-                if isinstance(doj_val, date):
-                    return doj_val
-                if isinstance(doj_val, str) and doj_val.strip():
+        def _parse_doj(val):
+            if isinstance(val, datetime):
+                return val.date()
+            if isinstance(val, date):
+                return val
+            if isinstance(val, str) and val.strip():
+                try:
+                    return datetime.fromisoformat(val.replace("Z", "+00:00")).date()
+                except ValueError:
                     try:
-                        return datetime.fromisoformat(doj_val.replace("Z", "+00:00")).date()
-                    except ValueError:
-                        try:
-                            return datetime.strptime(doj_val[:10], "%Y-%m-%d").date()
-                        except Exception:
-                            pass
+                        return datetime.strptime(val[:10], "%Y-%m-%d").date()
+                    except Exception:
+                        return None
+            return None
 
-        # 2. Check authoritative employment history
+        # 1. Authoritative source: current employment history (isCurrent: True)
         hist = await self.db.employee_employment_histories.find_one({
             "employeeId": emp_id,
             "isCurrent": True,
             "deletedAt": None
         })
         if not hist:
-            # Fallback to non-deleted record sorted by effectiveFrom/createdAt descending
-            hist = await self.db.employee_employment_histories.find_one(
-                {"employeeId": emp_id, "deletedAt": None},
-                sort=[("effectiveFrom", -1), ("createdAt", -1)]
-            )
+            hist = await self.db.employee_employment_histories.find_one({
+                "employeeId": emp_id,
+                "isCurrent": True
+            })
 
         if hist:
-            doj_val = hist.get("dateOfJoining") or hist.get("effectiveFrom")
-            if doj_val:
-                if isinstance(doj_val, datetime):
-                    return doj_val.date()
-                if isinstance(doj_val, date):
-                    return doj_val
-                if isinstance(doj_val, str) and doj_val.strip():
-                    try:
-                        return datetime.fromisoformat(doj_val.replace("Z", "+00:00")).date()
-                    except ValueError:
-                        try:
-                            return datetime.strptime(doj_val[:10], "%Y-%m-%d").date()
-                        except Exception:
-                            pass
+            doj_val = hist.get("dateOfJoining") or hist.get("dateOfJoin") or hist.get("effectiveFrom")
+            parsed = _parse_doj(doj_val)
+            if parsed:
+                return parsed
+
+        logger.warning(f"No valid Date of Joining found in current employment history for employeeId={emp_id}")
         return None
 
     async def _get_cycle_boundaries(self, cycle_year: int, doj: date, policy: dict):

@@ -524,17 +524,14 @@ async def update_manual_attendance(
     }
     await db.attendance_manual_logs.insert_one(audit_doc)
     
-    # If ABSENT, we might push to dirty queue so the system recalculates and updates leaves/etc if needed.
-    # Actually the requirement says "MANUAL ABSENT MUST remain eligible for Dirty Queue processing".
-    if request.status == "ABSENT":
-        dq_service = DirtyQueueService(db)
-        await dq_service.push(
-            employee_id=employee_id,
-            employee_code=emp_code,
-            from_date=date_str,
-            to_date=date_str,
-            reason="Manual ABSENT trigger",
-            trigger="ADMIN"
-        )
+    dq_service = DirtyQueueService(db)
+    await dq_service.push(
+        employee_id=employee_id,
+        employee_code=emp_code,
+        from_date=date_str,
+        to_date=date_str,
+        reason=f"Manual {request.status} trigger",
+        trigger="ADMIN"
+    )
         
     return {"success": True, "message": "Manual attendance updated"}
