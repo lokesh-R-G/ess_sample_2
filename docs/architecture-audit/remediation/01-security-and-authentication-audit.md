@@ -72,3 +72,4 @@
 - **Actual Execution Flow:** Server-side logout **is** implemented (`tokenVersion` increment), and JWT `exp` **is** validated. However, when a token expires or is revoked server-side, `src/lib/api.ts` throws `ApiError` without clearing `localStorage` or redirecting to `/login`, leaving stale user state in React/localStorage.
 - **Recommended Correction:** Add a global HTTP 401 handler in `src/lib/api.ts` (`request<T>()`) that invokes `clearAuthStorage()` and redirects to `/login` (excluding `/auth/login` itself).
 - **Regression Tests Required:** Frontend unit test mocking a `401` response and verifying `localStorage` is cleared and redirect is triggered.
+

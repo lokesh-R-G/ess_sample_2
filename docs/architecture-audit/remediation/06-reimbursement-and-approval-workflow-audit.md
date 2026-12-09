@@ -47,3 +47,4 @@
   - `backend/app/services/miss_punch_service.py:169` (writes `db.attendance_audit_logs`)
   - `backend/app/approval/services/revocation_service.py:64-190` (appends `approvalHistory` and writes `db.audit_logs`)
 - **Recommended Architecture:** Introduce a shared append-only `approval_audit_logs` collection/service recording `requestId`, `entityId`, `entityType`, `actorId`, `actorRole`, `timestamp`, `previousStatus`, `newStatus`, `decision`, `remarks`, and `oldValues`/`newValues` on every state transition.
+

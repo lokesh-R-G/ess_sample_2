@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException, Body
 from fastapi.responses import StreamingResponse
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.db.mongo import get_database
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission
 
 router = APIRouter(prefix="/monitor", tags=["Admin Attendance Monitor"])
 
@@ -21,7 +21,7 @@ async def get_attendance_monitor(
     company_id: Optional[str] = Query(None, alias="companyId"),
     branch_id: Optional[str] = Query(None, alias="branchId"),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("attendance.manage"))
 ):
     try:
         dt_from = datetime.fromisoformat(from_date)
@@ -229,7 +229,7 @@ async def export_master_attendance_pdf(
     company_id: Optional[str] = Query(None, alias="companyId"),
     branch_id: Optional[str] = Query(None, alias="branchId"),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("attendance.manage"))
 ):
     """
     Master Attendance Export Endpoint.
@@ -310,7 +310,7 @@ async def export_individual_attendance_pdf(
     from_date: str = Query(..., alias="from"),
     to_date: str = Query(..., alias="to"),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("attendance.manage"))
 ):
     """
     Individual Employee Attendance Export Endpoint.
@@ -389,7 +389,7 @@ async def get_employee_punches(
     company_id: Optional[str] = Query(None, alias="companyId"),
     branch_id: Optional[str] = Query(None, alias="branchId"),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("attendance.manage"))
 ):
     try:
         from datetime import timedelta
@@ -438,7 +438,7 @@ async def update_manual_attendance(
     date_str: str,
     request: ManualAttendanceRequest = Body(...),
     db: AsyncIOMotorDatabase = Depends(get_database),
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_permission("attendance.manage"))
 ):
     try:
         dt = datetime.fromisoformat(date_str)

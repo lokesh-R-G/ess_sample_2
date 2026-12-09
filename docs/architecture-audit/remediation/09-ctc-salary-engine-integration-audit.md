@@ -26,3 +26,4 @@ CTC recalculation is implemented **entirely on the frontend** (`src/utils/ctcCal
 - **Recommended Correction:**
   1. Add a `CTCService` wrapper in `backend/app/ctc/services/` that invokes `SalaryCalculationEngine` for forward component resolution and adds `targetCTC` / `incrementPercentage` solving + Annual Benefit / Additional Component support.
   2. Expose `POST /api/v2/ctc/calculate` and migrate `CTCRevisionCalculator.tsx` to call the backend API as the authoritative source.
+

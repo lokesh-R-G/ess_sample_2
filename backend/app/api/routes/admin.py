@@ -290,7 +290,7 @@ async def create_user(payload: CreateUserRequest, _admin=Depends(require_permiss
 @router.get("/users/")
 async def get_users(_admin=Depends(require_permission("employee.read"))):
     db = get_database()
-    users = await db.users.find({}, {"_id": 0}).to_list(length=None)
+    users = await db.users.find({}, {"_id": 0, "passwordHash": 0}).to_list(length=None)
     # add fallback for status field 
     for u in users:
         if "status" not in u:

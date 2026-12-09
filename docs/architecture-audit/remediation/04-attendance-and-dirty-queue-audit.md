@@ -57,3 +57,4 @@ The attendance dirty-queue architecture is **critically broken**:
   - `backend/app/permission/routes/permission_approval_routes.py` (permission approvals — no dirty-queue trigger)
   - `backend/app/api/routes/leave.py` & `backend/app/api/routes/leave_v2.py` (direct leave routes — no dirty-queue trigger; only `ApprovalService` at `approval_service.py:245-251` pushes to `DirtyQueueService`)
 - **Recommended Correction:** Emit `DirtyQueueService.push()` from all attendance CRUD, manual override (all statuses), shift, holiday, permission, and leave mutation paths.
+

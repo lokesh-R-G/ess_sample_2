@@ -25,3 +25,4 @@
   - `backend/app/tests/test_holiday_calendar_e2e.py:92` (`db.branchs` typo)
   - `src/services/branchService.ts:16-28`, `src/services/organization.api.ts:8` (uses `/v2/organization/branches`)
 - **Recommended Correction:** Consolidate `Branch` into a single canonical domain model, fix `db.branchs` in `test_holiday_calendar_e2e.py:92`, and preserve `/v2/organization/branches` and `branchId` scope resolution.
+

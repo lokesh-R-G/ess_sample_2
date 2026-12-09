@@ -43,3 +43,4 @@
   - `backend/app/attendance_v2/services/attendance_processor.py:236` (`datetime.now()` — naive local)
   - `backend/app/approval/services/revocation_service.py:41,62,144` (mixes `datetime.now(IST)` and `datetime.now(timezone.utc)`)
 - **Recommended Correction:** Standardize on timezone-aware `datetime.now(timezone.utc)` (via a shared `utc_now()` helper) across all models, queries, and services.
+

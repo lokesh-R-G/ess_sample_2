@@ -26,15 +26,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials | None = De
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
     db = get_database()
-    user = await db.users.find_one({"empId": emp_id})
+    user = await db.users.find_one({"empId": emp_id}, {"passwordHash": 0})
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if not user.get("isActive", True) or user.get("status") == "inactive":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive. Access denied.")
     if int(payload.get("tokenVersion", 0)) != int(user.get("tokenVersion", 0)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired or revoked. Please login again.")
-    # remove internal _id and convert ObjectId fields to strings for JSON serialization
+    # remove internal _id and sensitive fields, and convert ObjectId fields to strings for JSON serialization
     user.pop("_id", None)
+    user.pop("passwordHash", None)
     for k, v in list(user.items()):
         if isinstance(v, ObjectId):
             user[k] = str(v)

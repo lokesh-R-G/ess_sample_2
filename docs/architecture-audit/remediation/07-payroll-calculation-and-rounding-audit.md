@@ -33,3 +33,4 @@
   - `backend/app/payroll/services/payroll_calculation_service.py:26-30, 212-216, 240-247` (uses `float`, `round()`, `math.ceil()`)
   - `backend/app/payroll/services/payslip_pdf_compiler.py:2, 62, 75-77` (uses `Decimal.quantize(Decimal("1"), rounding=ROUND_HALF_UP)`)
 - **Recommended Correction:** Document and standardize a single `Decimal`-based rounding policy (`ROUND_HALF_UP` for statutory/currency) across `payroll_calculation_service.py` and `payslip_pdf_compiler.py`.
+

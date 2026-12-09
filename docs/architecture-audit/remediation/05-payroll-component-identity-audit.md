@@ -32,3 +32,4 @@ Payroll component identities are fragmented across `id`/`_id`, `componentId`, `s
 - **Recommended Canonical Identity:**
   - Standardize on **`salaryComponentId`** (immutable `SalaryComponent._id` string) for all DB references, calculation engines, and API payloads, paired with **`componentCode`** (e.g., `BASIC`, `HRA`, `PF_EE`, `ESI_EE`, `PT`) for human-readable/reporting keys.
   - Eliminate synthetic string IDs in `PayrollLineItem` by adding explicit `itemCategory` + `sourceId` fields.
+

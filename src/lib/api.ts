@@ -60,6 +60,12 @@ async function request<T>(path: string, options: ApiOptions = {}): Promise<T> {
   });
 
   if (!response.ok) {
+    if (response.status === 401 && !path.includes('/auth/login')) {
+      clearAuthStorage();
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
     const contentType = response.headers.get('content-type') ?? '';
     let message = 'Request failed';
     let errorBody = null;

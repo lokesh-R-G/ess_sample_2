@@ -13,8 +13,8 @@ router = APIRouter(prefix="/profile", tags=["profile"])
 @router.get("/me/")
 async def me(current_user=Depends(get_current_user)):
     user_data = dict(current_user)
-    if "_id" in user_data:
-        del user_data["_id"]
+    user_data.pop("_id", None)
+    user_data.pop("passwordHash", None)
     return user_data
 
 class ProfileUpdatePayload(BaseModel):
@@ -34,21 +34,27 @@ async def update_profile(payload: dict, current_user=Depends(get_current_user)):
     if update_data:
         await db.users.update_one({"empId": current_user["empId"]}, {"$set": update_data})
 
-    updated_user = await db.users.find_one({"empId": current_user["empId"]}, {"_id": 0})
+    updated_user = await db.users.find_one({"empId": current_user["empId"]}, {"_id": 0, "passwordHash": 0})
     return updated_user or {}
 
+from typing import Optional
 from app.dependencies import require_permission
 
+class AdminProfileUpdatePayload(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    department: Optional[str] = None
+    designation: Optional[str] = None
+
 @router.put("/{emp_id}/")
-async def admin_update_profile(emp_id: str, payload: dict, _admin=Depends(require_permission("employee.manage"))):
+async def admin_update_profile(emp_id: str, payload: AdminProfileUpdatePayload, _admin=Depends(require_permission("employee.manage"))):
     db = get_database()
-    update_data = {}
-    for key, value in payload.items():
-        if value is not None:
-            update_data[key] = value
+    update_data = payload.model_dump(exclude_none=True)
 
     if update_data:
         await db.users.update_one({"empId": emp_id}, {"$set": update_data})
 
-    updated_user = await db.users.find_one({"empId": emp_id}, {"_id": 0})
+    updated_user = await db.users.find_one({"empId": emp_id}, {"_id": 0, "passwordHash": 0})
     return updated_user or {}

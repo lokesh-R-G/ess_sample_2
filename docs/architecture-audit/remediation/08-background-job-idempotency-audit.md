@@ -34,3 +34,4 @@
   - `backend/app/scheduler/scheduler.py:189-192, 222-239` (`db.leave_ledgers.insert_one(...)` without checking if `today.year` ledger exists; overwrites `expired` on `prev_year`)
   - `backend/app/scheduler/scheduler.py:76-77, 94-95, 113-114` (swallows `Exception` with log only; no retry/backoff; no `job_executions` collection)
 - **Recommended Correction:** Add unique compound index `(employeeId, year, leaveType)` on `leave_ledgers`, use idempotent upserts, and record runs in `job_executions`.
+
