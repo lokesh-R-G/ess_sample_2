@@ -56,11 +56,13 @@ class ReimbursementService:
         
         reimbursement_doc = {
             "id": claim_id,
+            "claimId": claim_id,
             "employeeId": employee_id,
             "companyId": company_id,
             "claimType": "TRIP_SHEET",
             "description": req.description,
             "status": "SUBMITTED",
+            "payrollEligible": False,
             "calculatedAmount": calculated_amount,
             "approvedAmount": 0.0,
             "hodStatus": None,
@@ -83,15 +85,29 @@ class ReimbursementService:
         return await self.format_claims(cursor)
 
     async def get_hod_pending_claims(self, company_id: str, hod_employee_id: str) -> list:
-        # Just return SUBMITTED claims for simplicity. 
-        cursor = self.db.reimbursement_claims.find({"companyId": company_id, "status": "SUBMITTED"})
+        team_histories = await self.db.employee_employment_histories.find(
+            {"managerId": hod_employee_id, "isCurrent": True, "deletedAt": None},
+            {"employeeId": 1},
+        ).to_list(length=500)
+        team_emp_ids = [h["employeeId"] for h in team_histories if h.get("employeeId")]
+        query = {
+            "companyId": company_id,
+            "status": {"$in": ["SUBMITTED", "PENDING_MANAGER_REVIEW"]},
+        }
+        if team_emp_ids:
+            query["employeeId"] = {"$in": team_emp_ids}
+        cursor = self.db.reimbursement_claims.find(query)
         return await self.format_claims(cursor)
 
     async def process_hod_action(self, claim_id: str, hod_id: str, action: str, reason: str = None) -> dict:
-        claim = await self.db.reimbursement_claims.find_one({"id": claim_id})
+        claim = await self.db.reimbursement_claims.find_one({"$or": [{"id": claim_id}, {"claimId": claim_id}]})
         if not claim:
             raise ValueError("Claim not found.")
-            
+
+        previous_status = claim.get("status")
+        if previous_status not in ("SUBMITTED", "PENDING_MANAGER_REVIEW"):
+            raise ValueError(f"Invalid state transition from {previous_status} for HOD action.")
+
         emp_hist = await self.db.employee_employment_histories.find_one({
             "employeeId": claim["employeeId"],
             "isCurrent": True,
@@ -101,24 +117,67 @@ class ReimbursementService:
         if not emp_hist or emp_hist.get("managerId") != hod_id:
             raise ValueError("Unauthorized: You are not the reporting manager for this employee.")
             
-        status = "HOD_APPROVED" if action == "APPROVE" else "HOD_REJECTED"
+        new_status = "HOD_APPROVED" if action == "APPROVE" else "HOD_REJECTED"
+        now = datetime.now(timezone.utc)
         await self.db.reimbursement_claims.update_one(
-            {"id": claim_id},
-            {"$set": {"hodStatus": action, "status": status, "hodRejectionReason": reason}}
+            {"$or": [{"id": claim_id}, {"claimId": claim_id}]},
+            {"$set": {"hodStatus": action, "status": new_status, "hodRejectionReason": reason, "payrollEligible": False, "updatedAt": now}}
         )
-        return {"status": "Success", "claimId": claim_id}
+        await self.db.reimbursement_audit_logs.insert_one({
+            "claimId": claim.get("claimId") or claim.get("id") or claim_id,
+            "employeeId": claim.get("employeeId"),
+            "companyId": claim.get("companyId"),
+            "actorId": hod_id,
+            "actorRole": "Manager",
+            "action": f"HOD_{action}",
+            "previousStatus": previous_status,
+            "newStatus": new_status,
+            "remarks": reason,
+            "timestamp": now,
+        })
+        return {"status": "Success", "claimId": claim_id, "newStatus": new_status}
 
     async def get_accounts_pending_claims(self, company_id: str) -> list:
         cursor = self.db.reimbursement_claims.find({"companyId": company_id, "status": "HOD_APPROVED"})
         return await self.format_claims(cursor)
 
     async def process_accounts_action(self, claim_id: str, accounts_id: str, action: str, reason: str = None) -> dict:
-        status = "APPROVED" if action == "APPROVE" else "REJECTED"
+        claim = await self.db.reimbursement_claims.find_one({"$or": [{"id": claim_id}, {"claimId": claim_id}]})
+        if not claim:
+            raise ValueError("Claim not found.")
+
+        previous_status = claim.get("status")
+        if previous_status != "HOD_APPROVED":
+            raise ValueError(f"Invalid state transition from {previous_status} for Accounts action.")
+
+        is_approve = action == "APPROVE"
+        new_status = "PAYROLL_ELIGIBLE" if is_approve else "REJECTED"
+        approved_amt = float(claim.get("amount") or claim.get("calculatedAmount") or 0.0) if is_approve else 0.0
+        now = datetime.now(timezone.utc)
         await self.db.reimbursement_claims.update_one(
-            {"id": claim_id},
-            {"$set": {"accountsStatus": action, "status": status, "accountsRejectionReason": reason}}
+            {"$or": [{"id": claim_id}, {"claimId": claim_id}]},
+            {"$set": {
+                "accountsStatus": action,
+                "status": new_status,
+                "payrollEligible": is_approve,
+                "approvedAmount": approved_amt,
+                "accountsRejectionReason": reason,
+                "updatedAt": now,
+            }}
         )
-        return {"status": "Success", "claimId": claim_id}
+        await self.db.reimbursement_audit_logs.insert_one({
+            "claimId": claim.get("claimId") or claim.get("id") or claim_id,
+            "employeeId": claim.get("employeeId"),
+            "companyId": claim.get("companyId"),
+            "actorId": accounts_id,
+            "actorRole": "Accounts",
+            "action": f"ACCOUNTS_{action}",
+            "previousStatus": previous_status,
+            "newStatus": new_status,
+            "remarks": reason,
+            "timestamp": now,
+        })
+        return {"status": "Success", "claimId": claim_id, "newStatus": new_status}
         
     async def format_claims(self, cursor) -> list:
         docs = await cursor.to_list(length=100)

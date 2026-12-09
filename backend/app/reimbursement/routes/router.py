@@ -62,7 +62,7 @@ async def accounts_modify_reimbursement(
     if not reason:
         raise HTTPException(status_code=400, detail="Modification reason is mandatory")
 
-    claim = await db.reimbursement_claims.find_one({"claimId": claim_id})
+    claim = await db.reimbursement_claims.find_one({"$or": [{"claimId": claim_id}, {"id": claim_id}]})
     if not claim:
         raise HTTPException(status_code=404, detail="Reimbursement claim not found")
 
@@ -72,7 +72,7 @@ async def accounts_modify_reimbursement(
 
     original_values = {}
     updated_values = {}
-    update_fields = {"status": new_status, "updatedAt": now, "returnedByAccounts": True}
+    update_fields = {"status": new_status, "payrollEligible": False, "updatedAt": now, "returnedByAccounts": True}
 
     if payload.distanceKm is not None:
         original_values["distanceKm"] = claim.get("distanceKm")
@@ -97,7 +97,7 @@ async def accounts_modify_reimbursement(
         "newStatus": new_status,
     }
     await db.reimbursement_audit_logs.insert_one(audit_entry)
-    await db.reimbursement_claims.update_one({"claimId": claim_id}, {"$set": update_fields})
+    await db.reimbursement_claims.update_one({"$or": [{"claimId": claim_id}, {"id": claim_id}]}, {"$set": update_fields})
 
     return {
         "message": "Reimbursement modified and returned to reporting manager for review",
