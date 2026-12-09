@@ -10,8 +10,10 @@
 
 | Check | Command | Status | Notes |
 |---|---|---|---|
-| Backend `pytest` | `python -m pytest backend/app/tests/ -q --tb=no` | PENDING | Running |
-| Frontend `npm run build` | `npm run build` | PENDING | Running |
+| Backend `pytest` (baseline) | `python -m pytest backend/app/tests/ -q --tb=no` | `75 passed, 3 failed` | Pre-existing failures: `test_concurrent_employee_creation`, `test_doj_resolution_legacy_and_employment_history`, `test_http_endpoints_revoke_and_decide` |
+| Backend `pytest` (post-Phase 1) | `python -m pytest backend/app/tests/ -q --tb=no` | `76 passed, 3 failed` | 0 new regressions |
+| Phase 1 Security & RBAC | `python -m pytest backend/app/tests/test_phase1_security_rbac.py -v` | `3 passed` | Exit code 0 |
+| Frontend TypeScript | `npx tsc --noEmit` | `PASSED` | Exit code 0 |
 
 ---
 
