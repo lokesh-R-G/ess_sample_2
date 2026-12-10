@@ -61,13 +61,71 @@ class PayrollRunService:
         if new_status not in valid_transitions.get(current_status, []):
             raise ValueError(f"Invalid state transition from {current_status} to {new_status}")
 
+        if new_status == "FINALIZED":
+            pending_reimbursements = (run.get("calculationSummary") or {}).get("reimbursementRecalcRequired") or []
+            if pending_reimbursements:
+                raise ValueError("Payroll cannot be finalized until reimbursement recalculation is complete.")
+
         if new_status == "APPROVAL_LOCKED":
             await self._verify_approvals_cleared(cycle_id, company_id)
             
         if new_status == "ATTENDANCE_FINALIZED":
             await self._finalize_attendance(cycle_id, company_id)
+        transition_filter = {"_id": ObjectId(run["_id"]), "status": current_status}
+        if new_status == "FINALIZED":
+            # The marker predicate closes the check/update race with an
+            # Accounts modification that commits against the same run.
+            transition_filter["$or"] = [
+                {"calculationSummary.reimbursementRecalcRequired": {"$exists": False}},
+                {"calculationSummary.reimbursementRecalcRequired": []},
+            ]
+        result = await self.db.payroll_runs.update_one(
+            transition_filter,
+            {"$set": {"status": new_status, "updatedAt": datetime.utcnow()}},
+        )
+        if result.matched_count != 1:
+            if new_status == "FINALIZED":
+                raise ValueError("Payroll run changed or has pending reimbursement recalculation; refresh and retry.")
+            raise ValueError("Payroll run changed concurrently; refresh and retry.")
+        return await self.get(cycle_id, company_id)
 
-        return await self.update(cycle_id, company_id, status=new_status)
+    async def flag_reimbursement_recalculation_required(
+        self, cycle_id: str, company_id: str, claim_id: str, session=None,
+    ) -> dict:
+        """Move a mutable calculated run into its existing Admin Review stage.
+
+        This is an internal lifecycle operation invoked by an authorized
+        reimbursement modification; it does not grant the actor payroll
+        calculation permission.
+        """
+        query_options = {"session": session} if session is not None else {}
+        run = await self.db.payroll_runs.find_one(
+            {"cycleId": cycle_id, "companyId": company_id}, **query_options,
+        )
+        if not run:
+            raise ValueError("Payroll run for included reimbursement was not found.")
+        current_status = run.get("status", "DRAFT")
+        immutable = {"FINALIZED", "PUBLISHED", "EXPORTED", "CLOSED"}
+        if current_status in immutable:
+            raise ValueError("Finalized payroll cannot be changed through reimbursement modification.")
+        if current_status not in {"CALCULATED", "ADMIN_REVIEW"}:
+            raise ValueError(f"Payroll run in {current_status} is not safely mutable for reimbursement modification.")
+
+        summary = dict(run.get("calculationSummary") or {})
+        queued = list(summary.get("reimbursementRecalcRequired") or [])
+        if claim_id not in queued:
+            queued.append(claim_id)
+        summary["reimbursementRecalcRequired"] = queued
+        new_status = "ADMIN_REVIEW" if current_status == "CALCULATED" else current_status
+        update = await self.db.payroll_runs.update_one(
+            {"_id": run["_id"], "status": current_status},
+            {"$set": {"status": new_status, "calculationSummary": summary, "updatedAt": datetime.utcnow()},
+             "$inc": {"revision": 1}},
+            **query_options,
+        )
+        if update.matched_count != 1:
+            raise ValueError("Payroll run changed concurrently; refresh and retry.")
+        return {**run, "status": new_status, "calculationSummary": summary, "revision": run.get("revision", 0) + 1}
 
     async def _verify_approvals_cleared(self, cycle_id: str, company_id: str):
         cycle = await self.db.payroll_cycles.find_one({"_id": ObjectId(cycle_id)})

@@ -196,10 +196,14 @@ class PayslipDataBuilder:
             raw_earnings.append({"name": name, "scale": scale, "amount": earned})
                 
         # Reimbursements (Transaction only - append only if applicable)
-        reimb_amt = payroll_doc.get("reimbursementAmount", 0)
-        reimbursements_total = snapshot.get("reimbursementsTotal", 0)
-        if reimb_amt > 0 or reimbursements_total > 0:
-            raw_earnings.append({"name": "REIMBURSEMENT", "scale": "-", "amount": round(max(reimb_amt, reimbursements_total), 2)})
+        # The persisted payroll aggregate is authoritative. The snapshot is a
+        # compatibility source only for historical records that lack the field;
+        # taking max() can silently inflate a payslip on mismatched data.
+        reimb_amt = payroll_doc.get("reimbursementAmount")
+        if reimb_amt is None:
+            reimb_amt = snapshot.get("reimbursementsTotal", 0)
+        if reimb_amt > 0:
+            raw_earnings.append({"name": "REIMBURSEMENT", "scale": "-", "amount": round(reimb_amt, 2)})
 
         # Presentation-layer ordering:
         # 1. BASIC

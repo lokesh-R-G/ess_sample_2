@@ -16,7 +16,10 @@ type AdjustmentDraft = {
   [key: string]: number;
 };
 
-type AdjustmentRecord = AdjustmentDraft & {
+type AdjustmentRecord = {
+  [key: string]: number | string | undefined;
+  reimbursement: number;
+  lta: number;
   employeeId: string;
   employeeName: string;
   employeeCode?: string;
@@ -279,7 +282,9 @@ const AdminPayrollControl: React.FC = () => {
           const empId = String(claim?.employeeId || '');
           if (!empId || !rowMap.has(empId)) continue;
           const current = rowMap.get(empId)!;
-          const amount = toNumber(claim?.calculatedAmount ?? claim?.claimedAmount ?? claim?.amount);
+          const amount = claim?.claimType === 'Incentive'
+            ? toNumber(claim?.claimedAmount)
+            : toNumber(claim?.approvedAmount);
           const label = `${String(claim?.claimType || claim?.description || '')} ${String(claim?.description || '')}`.toUpperCase();
           if (label.includes('LTA')) {
             current.lta += amount;
@@ -310,7 +315,7 @@ const AdminPayrollControl: React.FC = () => {
 
           const amount = toNumber(deduction?.amount);
           if (compId) {
-            current[compId] = (current[compId] || 0) + amount;
+            current[compId] = toNumber(current[compId]) + amount;
             deductionMap[empId] = deductionMap[empId] || {};
             deductionMap[empId][compId] = deduction;
           }
@@ -321,8 +326,8 @@ const AdminPayrollControl: React.FC = () => {
         setAdjustmentDrafts(
           Array.from(rowMap.values()).reduce<Record<string, AdjustmentDraft>>((accumulator, row) => {
             const draft: AdjustmentDraft = { reimbursement: row.reimbursement, lta: row.lta };
-            for (const c of manualComponents) draft[c.id] = row[c.id] || 0;
-            for (const l of legacyColumns) draft[`legacy_${l}`] = row[`legacy_${l}`] || 0;
+            for (const c of manualComponents) draft[c.id] = toNumber(row[c.id]);
+            for (const l of legacyColumns) draft[`legacy_${l}`] = toNumber(row[`legacy_${l}`]);
             accumulator[row.employeeId] = draft;
             return accumulator;
           }, {})

@@ -8,12 +8,34 @@ interface Props {
   branchId: string;
 }
 
+interface PayrollReimbursementRow {
+  _id: string;
+  claimId?: string;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCode?: string;
+  branchId?: string;
+  claimType?: string;
+  description?: string;
+  approvedAmount?: number | null;
+  claimedAmount?: number;
+  status?: string;
+  tripSheet?: {
+    tripDate?: string;
+    fromLocation?: string;
+    toLocation?: string;
+    calculatedDistance?: number;
+    ratePerKm?: number;
+    calculatedAmount?: number;
+  };
+  cashVoucher?: { expenseDate?: string };
+}
+
 const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branchId }) => {
-  const [reimbursements, setReimbursements] = useState<any[]>([]);
+  const [reimbursements, setReimbursements] = useState<PayrollReimbursementRow[]>([]);
   const [deductions, setDeductions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [showDeductionModal, setShowDeductionModal] = useState(false);
-  const [employees, setEmployees] = useState<any[]>([]);
   const [components, setComponents] = useState<any[]>([]);
   
   // Deduction form state
@@ -29,13 +51,13 @@ const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branch
     try {
       const urlBase = `?cycleId=${cycleId}&companyId=${companyId}` + (branchId ? `&branchId=${branchId}` : '');
       const [rRes, dRes, cRes] = await Promise.all([
-        api.get(`/v2/payroll/admin/reimbursements${urlBase}`),
-        api.get(`/v2/payroll/admin/deductions${urlBase}`),
-        api.get(`/v2/payroll/admin/salary-components`)
+        api.get<PayrollReimbursementRow[]>(`/v2/payroll/admin/reimbursements${urlBase}`),
+        api.get<any[]>(`/v2/payroll/admin/deductions${urlBase}`),
+        api.get<any[]>(`/v2/payroll/admin/salary-components`)
       ]);
-      setReimbursements(rRes.data);
-      setDeductions(dRes.data);
-      setComponents(cRes.data);
+      setReimbursements(rRes);
+      setDeductions(dRes);
+      setComponents(cRes);
     } catch (err) {
       console.error(err);
     } finally {
@@ -129,7 +151,7 @@ const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branch
                   <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Dist (km)</th>
                   <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Rate/km</th>
                   <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Calculated</th>
-                  <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Claimed</th>
+                    <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Final approved</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200 text-sm">
@@ -144,7 +166,9 @@ const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branch
                     <td className="px-3 py-3 text-right font-medium text-slate-900">{r.tripSheet?.calculatedDistance}</td>
                     <td className="px-3 py-3 text-right text-slate-500">₹{r.tripSheet?.ratePerKm}</td>
                     <td className="px-3 py-3 text-right text-indigo-600 font-medium">₹{r.tripSheet?.calculatedAmount}</td>
-                    <td className="px-3 py-3 text-right font-bold text-slate-900">₹{r.claimedAmount}</td>
+                    <td className="px-3 py-3 text-right font-bold text-slate-900">
+                      {r.approvedAmount == null ? 'Review required' : `₹${r.approvedAmount}`}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -168,7 +192,7 @@ const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branch
                   <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Employee</th>
                   <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Expense Date</th>
                   <th className="px-3 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
-                  <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Claimed Amount</th>
+                  <th className="px-3 py-3 text-right text-xs font-medium text-slate-500 uppercase">Final approved</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-slate-200 text-sm">
@@ -180,7 +204,9 @@ const ReimbursementDeductionTab: React.FC<Props> = ({ cycleId, companyId, branch
                     </td>
                     <td className="px-3 py-3 text-slate-600">{r.cashVoucher?.expenseDate}</td>
                     <td className="px-3 py-3 text-slate-600 max-w-md truncate" title={r.description}>{r.description}</td>
-                    <td className="px-3 py-3 text-right font-bold text-slate-900">₹{r.claimedAmount}</td>
+                    <td className="px-3 py-3 text-right font-bold text-slate-900">
+                      {r.approvedAmount == null ? 'Review required' : `₹${r.approvedAmount}`}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,0 +1,20 @@
+# Backend and Frontend Regression Results
+
+## Backend
+
+The first focused invocation, `python -m pytest app/tests/test_phase4_reimbursement_workflow.py app/tests/test_manager_team_approvals.py -q --tb=short`, exited 1 during collection because repository configuration initiated cloud Mongo DNS resolution. It did not connect to or write to the configured database. With a process-local localhost database override and isolated test database name `essl_itest_phase4_unit`, pytest collected 7 service tests (exit 0), but execution stalled before the first test body. Faulthandler located the stall in Python 3.12 Windows Proactor event-loop self-pipe initialization (`socket.accept`); a selector-loop diagnostic stalled as well. The focused run was interrupted, exit 1; no pass count is claimed. Python AST parsing of 13 changed backend files passed (`AST_OK 13`, exit 0); syntax only.
+
+Final command, executed from `C:\ess\ess_sample_2` using the recovered Python environment, process-local localhost database override and isolated database name `essl_itest_phase4_full`, short Mongo timeout: `python -m pytest backend/app/tests/ -q --tb=short`. Exit 1; 91 passed, 6 failed, 3 skipped, 685 warnings, 10.51 seconds reported by pytest (13.06 seconds tool wait). Failures: four ESS/HRMS integration datasets (ATT-001, LEAVE-001, PERM-001, PERM-002) could not find the source employee because safe override deliberately pointed the read-only source snapshot at an empty isolated local DB; `test_concurrent_employee_creation` fails because mongomock lacks sessions (known baseline); `test_doj_resolution_legacy_and_employment_history` expects a legacy employee-root DOJ contrary to the approved employment-history-only rule (known baseline). No configured source DB was accessed. Compact output did not identify individual skip reasons; the suite contains the unconfigured replica-set reimbursement tests and documented Redis-dependent skip. The historical baseline 82/2/1 was not independently rerun, and the safe database override makes a strict before/after comparison invalid.
+
+Focused combined command, same process-local isolation: `python -m pytest backend/app/tests/test_phase4_reimbursement_workflow.py backend/app/tests/test_manager_team_approvals.py backend/app/tests/test_phase4_payroll_finalization_guard.py -q --tb=short`. Final run exit 0; 21 passed in 1.89 seconds, with 2 `datetime.utcnow()` deprecation warnings. These tests use mongomock and an explicit unit transaction adapter; they verify service/business rules, permission context, expense-company lookup, revision requirements and finalization marker logic only, not API persistence, Mongo transactions, concurrency or payroll processing.
+
+Additional legacy verification: `python -m pytest backend/tests/test_reimbursement_versioning.py -q --tb=short` passed (1 passed, exit 0, 1.05 seconds). `backend/tests/test_reimbursement_stage5.py` collection failed, exit 1, because `app.main` imports `apscheduler.schedulers.asyncio` but APScheduler is absent from pinned requirements and the recovered venv. No dependency was added. This is a legacy test environment blocker; it does not count as a Phase 4 application regression.
+
+## Frontend
+
+| Command | Result |
+|---|---|
+| `npm.cmd run typecheck -- --pretty false` | Final run exit 2; 198 diagnostics. Modified reimbursement pages and Payroll Control reimbursement tab have no current diagnostics; seven diagnostics remain in `AdminPayrollControl.tsx`. |
+| `npm.cmd run build` | Interrupted after transform stall, exit 1; no successful build. |
+
+Build was rerun outside the restricted execution environment and reproduced the same stall after Vite 8.1.5 entered `transforming...`; only the outdated Browserslist data warning appeared. It remained unchanged for about 90 seconds and was interrupted, exit 1. This rules out the restriction layer as the sole cause; the underlying transform stall is undiagnosed, and the warning is not established as causal. Exact start/finish timestamps were not returned. Browser workflows NOT RUN. No TypeScript/build result is represented as browser verification.

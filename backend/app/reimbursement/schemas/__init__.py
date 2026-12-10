@@ -48,13 +48,15 @@ class TripSheetResponse(BaseModel):
 
 class ReimbursementClaimResponse(BaseModel):
     id: str
+    claimId: Optional[str] = None
     employeeId: str
     companyId: str
     claimType: str
     description: str
     status: str
     calculatedAmount: float
-    approvedAmount: float
+    approvedAmount: Optional[float] = None
+    revision: int = 0
     hodStatus: Optional[str]
     hodRejectionReason: Optional[str]
     accountsStatus: Optional[str]

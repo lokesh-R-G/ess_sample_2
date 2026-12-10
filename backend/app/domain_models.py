@@ -472,6 +472,8 @@ class PayrollLineItem(BaseModel):
     itemType: Literal["Earning", "Deduction"]
     amount: float
     description: Optional[str] = None
+    reimbursementClaimId: Optional[str] = None
+    reimbursementRevision: Optional[int] = None
 
 # ==========================================
 # 6. PAYSLIP ENGINE

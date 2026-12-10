@@ -14,13 +14,16 @@ export interface TripSheetRequest {
 
 export interface ReimbursementClaimResponse {
   id: string;
+  claimId?: string;
   employeeId: string;
   companyId: string;
   claimType: string;
   description: string;
   status: string;
   calculatedAmount: number;
-  approvedAmount: number;
+  approvedAmount: number | null;
+  revision?: number;
+  distanceKm?: number;
   hodStatus: string | null;
   hodRejectionReason: string | null;
   accountsStatus: string | null;
@@ -40,18 +43,18 @@ export const reimbursementApi = {
   getPendingHodClaims: async (): Promise<ReimbursementClaimResponse[]> => {
     return await api.get<ReimbursementClaimResponse[]>('/v2/reimbursement/approvals/pending');
   },
-  processHodAction: async (claimId: string, action: 'APPROVE' | 'REJECT', reason?: string) => {
-    return await api.post(`/v2/reimbursement/approvals/${claimId}/action`, { action, reason });
+  processHodAction: async (claimId: string, action: 'APPROVE' | 'REJECT', reason: string | undefined, expectedRevision?: number) => {
+    return await api.post(`/v2/reimbursement/approvals/${claimId}/action`, { action, reason, expectedRevision });
   },
   getPendingAccountsClaims: async (): Promise<ReimbursementClaimResponse[]> => {
     return await api.get<ReimbursementClaimResponse[]>('/v2/reimbursement/accounts/pending');
   },
-  processAccountsAction: async (claimId: string, action: 'APPROVE' | 'REJECT', reason?: string) => {
-    return await api.post(`/v2/reimbursement/accounts/${claimId}/action`, { action, reason });
+  processAccountsAction: async (claimId: string, action: 'APPROVE' | 'REJECT', reason: string | undefined, expectedRevision?: number) => {
+    return await api.post(`/v2/reimbursement/accounts/${claimId}/action`, { action, reason, expectedRevision });
   },
   accountsModifyClaim: async (
     claimId: string,
-    payload: { distanceKm?: number; amount?: number; modificationReason: string }
+    payload: { mode: 'INPUTS' | 'OVERRIDE' | 'INPUTS_AND_OVERRIDE'; expectedRevision?: number; distanceKm?: number; amount?: number; modificationReason: string }
   ) => {
     return await api.patch(`/v2/reimbursement/claims/${claimId}/accounts-modify`, payload);
   },

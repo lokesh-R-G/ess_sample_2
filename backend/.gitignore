@@ -70,3 +70,4 @@ __pycache__
 venv
 storage
 generated_payslips
+.venv_phase4*

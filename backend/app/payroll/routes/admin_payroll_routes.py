@@ -414,7 +414,12 @@ async def get_salary_report(
         p["_id"] = str(p["_id"])
         # Fetch line items
         line_items = await db.payroll_line_items.find({"payrollId": p["_id"]}).to_list(length=1000)
-        p["lineItems"] = [{"componentId": li["componentId"], "amount": li["amount"], "type": li["itemType"], "desc": li["description"]} for li in line_items]
+        p["lineItems"] = [{
+            "componentId": li["componentId"], "amount": li["amount"],
+            "type": li["itemType"], "desc": li["description"],
+            "reimbursementClaimId": li.get("reimbursementClaimId"),
+            "reimbursementRevision": li.get("reimbursementRevision"),
+        } for li in line_items]
         p["employeeName"] = f"{p['employee'].get('firstName', '')} {p['employee'].get('lastName', '')}".strip()
         p["employeeCode"] = p['employee'].get('employeeCode')
         p["branchId"] = p['employee'].get('branchId')

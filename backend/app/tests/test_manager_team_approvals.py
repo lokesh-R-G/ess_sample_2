@@ -44,6 +44,28 @@ async def test_5_6_manager_cannot_approve_other_team_or_company():
 
 
 @pytest.mark.asyncio
+async def test_manager_collection_context_requires_team_permission_and_actor_identity():
+    manager_user = {"employeeId": "MGR-1", "empId": "M100", "roleId": "manager"}
+    with patch("app.rbac.engine._load_role_permissions", AsyncMock(return_value=[
+        {"permissionId": "reimbursement.approve", "scopes": ["TEAM"]},
+    ])):
+        assert await has_permission(manager_user, "reimbursement.approve", {"managerId": "MGR-1"}) is True
+        assert await has_permission(manager_user, "reimbursement.approve", {"managerId": "MGR-2"}) is False
+        assert await has_permission(manager_user, "reimbursement.approve", {}) is False
+
+
+@pytest.mark.asyncio
+async def test_accounts_company_context_is_limited_to_authenticated_company():
+    accounts_user = {"employeeId": "ACC-1", "empId": "A100", "roleId": "accounts", "companyId": "COMP-A"}
+    with patch("app.rbac.engine._load_role_permissions", AsyncMock(return_value=[
+        {"permissionId": "reimbursement.manage", "scopes": ["COMPANY"]},
+    ])):
+        assert await has_permission(accounts_user, "reimbursement.manage", {"companyId": "COMP-A"}) is True
+        assert await has_permission(accounts_user, "reimbursement.manage", {"companyId": "COMP-B"}) is False
+        assert await has_permission(accounts_user, "reimbursement.manage", {}) is False
+
+
+@pytest.mark.asyncio
 async def test_7_employee_cannot_approve_own_request():
     """7: Employee role does not have leave.approve or reimbursement.approve."""
     emp = ROLE_PERMISSION_MATRIX["employee"]

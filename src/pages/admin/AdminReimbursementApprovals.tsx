@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { GlassCard, AnimatedButton, StatusBadge, Modal, Input } from '../../components/ui';
 import { reimbursementApi, ReimbursementClaimResponse } from '../../services/reimbursement.api';
-import { FileText, CheckCircle, XCircle, Edit3 } from 'lucide-react';
-import { api, API_BASE_URL } from '../../lib/api';
+import { FileText, Edit3 } from 'lucide-react';
+import { API_BASE_URL } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminReimbursementApprovals() {
@@ -12,9 +12,9 @@ export default function AdminReimbursementApprovals() {
   const [activeTab, setActiveTab] = useState<'HOD' | 'ACCOUNTS'>(canApprove ? 'HOD' : 'ACCOUNTS');
   const [requests, setRequests] = useState<ReimbursementClaimResponse[]>([]);
   const [loading, setLoading] = useState(false);
-  const [actionModal, setActionModal] = useState<{isOpen: boolean, claimId: string, action: 'APPROVE'|'REJECT', reason: string}>({isOpen: false, claimId: '', action: 'APPROVE', reason: ''});
-  const [modifyModal, setModifyModal] = useState<{isOpen: boolean, claimId: string, distanceKm: string, amount: string, modificationReason: string, submitting: boolean, error: string}>({
-    isOpen: false, claimId: '', distanceKm: '', amount: '', modificationReason: '', submitting: false, error: ''
+  const [actionModal, setActionModal] = useState<{isOpen: boolean, claimId: string, revision: number, action: 'APPROVE'|'REJECT', reason: string}>({isOpen: false, claimId: '', revision: 0, action: 'APPROVE', reason: ''});
+  const [modifyModal, setModifyModal] = useState<{isOpen: boolean, claimId: string, revision: number, mode: 'INPUTS'|'OVERRIDE'|'INPUTS_AND_OVERRIDE', distanceKm: string, amount: string, modificationReason: string, submitting: boolean, error: string}>({
+    isOpen: false, claimId: '', revision: 0, mode: 'INPUTS', distanceKm: '', amount: '', modificationReason: '', submitting: false, error: ''
   });
   const [viewAttachmentModal, setViewAttachmentModal] = useState<{isOpen: boolean, url: string | null}>({isOpen: false, url: null});
 
@@ -42,11 +42,11 @@ export default function AdminReimbursementApprovals() {
   const submitAction = async () => {
     try {
       if (activeTab === 'HOD') {
-        await reimbursementApi.processHodAction(actionModal.claimId, actionModal.action, actionModal.reason);
+        await reimbursementApi.processHodAction(actionModal.claimId, actionModal.action, actionModal.reason, actionModal.revision);
       } else {
-        await reimbursementApi.processAccountsAction(actionModal.claimId, actionModal.action, actionModal.reason);
+        await reimbursementApi.processAccountsAction(actionModal.claimId, actionModal.action, actionModal.reason, actionModal.revision);
       }
-      setActionModal({isOpen: false, claimId: '', action: 'APPROVE', reason: ''});
+      setActionModal({isOpen: false, claimId: '', revision: 0, action: 'APPROVE', reason: ''});
       fetchRequests();
     } catch (e: any) {
       alert(e.response?.data?.detail || e.message || 'Failed to process claim');
@@ -55,8 +55,15 @@ export default function AdminReimbursementApprovals() {
 
   const submitModify = async () => {
     const reason = modifyModal.modificationReason.trim();
+    const needsDistance = modifyModal.mode !== 'OVERRIDE';
+    const needsOverride = modifyModal.mode !== 'INPUTS';
     if (!reason) {
       setModifyModal(prev => ({ ...prev, error: 'Modification reason is mandatory.' }));
+      return;
+    }
+    if ((needsDistance && (!modifyModal.distanceKm || !Number.isFinite(Number(modifyModal.distanceKm)) || Number(modifyModal.distanceKm) <= 0)) ||
+        (needsOverride && (!modifyModal.amount || !Number.isFinite(Number(modifyModal.amount)) || Number(modifyModal.amount) < 0))) {
+      setModifyModal(prev => ({ ...prev, error: 'Enter valid values for the selected modification type.' }));
       return;
     }
     if (!window.confirm('Confirm returning this modified claim to the reporting manager for review?')) {
@@ -65,11 +72,13 @@ export default function AdminReimbursementApprovals() {
     setModifyModal(prev => ({ ...prev, submitting: true, error: '' }));
     try {
       await reimbursementApi.accountsModifyClaim(modifyModal.claimId, {
-        distanceKm: modifyModal.distanceKm !== '' ? Number(modifyModal.distanceKm) : undefined,
-        amount: modifyModal.amount !== '' ? Number(modifyModal.amount) : undefined,
+        mode: modifyModal.mode,
+        expectedRevision: modifyModal.revision,
+        distanceKm: modifyModal.mode !== 'OVERRIDE' ? Number(modifyModal.distanceKm) : undefined,
+        amount: modifyModal.mode !== 'INPUTS' ? Number(modifyModal.amount) : undefined,
         modificationReason: reason,
       });
-      setModifyModal({ isOpen: false, claimId: '', distanceKm: '', amount: '', modificationReason: '', submitting: false, error: '' });
+      setModifyModal({ isOpen: false, claimId: '', revision: 0, mode: 'INPUTS', distanceKm: '', amount: '', modificationReason: '', submitting: false, error: '' });
       fetchRequests();
     } catch (e: any) {
       setModifyModal(prev => ({ ...prev, submitting: false, error: e.response?.data?.detail || e.message || 'Failed to modify claim' }));
@@ -132,7 +141,7 @@ export default function AdminReimbursementApprovals() {
               </thead>
               <tbody>
                 {requests.map((req) => (
-                  <tr key={req.id} className="border-b border-neutral-100 text-sm hover:bg-neutral-50 transition-colors">
+                  <tr key={req.claimId || req.id} className="border-b border-neutral-100 text-sm hover:bg-neutral-50 transition-colors">
                     <td className="py-4 px-4">
                       <div className="font-medium text-neutral-900">{req.employeeId}</div>
                     </td>
@@ -174,9 +183,11 @@ export default function AdminReimbursementApprovals() {
                         <AnimatedButton
                           onClick={() => setModifyModal({
                             isOpen: true,
-                            claimId: req.id,
-                            distanceKm: req.distanceKm != null ? String(req.distanceKm) : '',
-                            amount: req.calculatedAmount != null ? String(req.calculatedAmount) : '',
+                            claimId: req.claimId || req.id,
+                            revision: req.revision || 0,
+                            mode: 'INPUTS',
+                            distanceKm: req.distanceKm != null ? String(req.distanceKm) : String(req.tripSheet?.calculatedDistance ?? ''),
+                            amount: '',
                             modificationReason: '',
                             submitting: false,
                             error: '',
@@ -188,13 +199,13 @@ export default function AdminReimbursementApprovals() {
                       ) : canApprove ? (
                         <>
                           <AnimatedButton 
-                            onClick={() => setActionModal({isOpen: true, claimId: req.id, action: 'APPROVE', reason: ''})}
+                            onClick={() => setActionModal({isOpen: true, claimId: req.claimId || req.id, revision: req.revision || 0, action: 'APPROVE', reason: ''})}
                           >
                             Approve
                           </AnimatedButton>
                           <AnimatedButton 
                             variant="secondary" 
-                            onClick={() => setActionModal({isOpen: true, claimId: req.id, action: 'REJECT', reason: ''})}
+                            onClick={() => setActionModal({isOpen: true, claimId: req.claimId || req.id, revision: req.revision || 0, action: 'REJECT', reason: ''})}
                           >
                             Reject
                           </AnimatedButton>
@@ -276,18 +287,36 @@ export default function AdminReimbursementApprovals() {
               {modifyModal.error}
             </div>
           )}
-          <Input
-            label="Verified Distance (km)"
-            type="number"
-            value={modifyModal.distanceKm}
-            onChange={(e) => setModifyModal(prev => ({ ...prev, distanceKm: e.target.value }))}
-          />
-          <Input
-            label="Verified Amount (₹)"
-            type="number"
-            value={modifyModal.amount}
-            onChange={(e) => setModifyModal(prev => ({ ...prev, amount: e.target.value }))}
-          />
+          <label className="block text-sm font-medium text-neutral-700">
+            Modification type
+            <select
+              className="mt-1 w-full rounded border border-neutral-300 p-2"
+              value={modifyModal.mode}
+              onChange={(e) => setModifyModal(prev => ({ ...prev, mode: e.target.value as typeof prev.mode }))}
+            >
+              <option value="INPUTS">Recalculate from verified inputs</option>
+              <option value="OVERRIDE">Propose an amount override</option>
+              <option value="INPUTS_AND_OVERRIDE">Update inputs and propose override</option>
+            </select>
+          </label>
+          {modifyModal.mode !== 'OVERRIDE' && (
+            <Input
+              label="Verified Distance (km)"
+              type="number"
+              value={modifyModal.distanceKm}
+              onChange={(e) => setModifyModal(prev => ({ ...prev, distanceKm: e.target.value }))}
+              required
+            />
+          )}
+          {modifyModal.mode !== 'INPUTS' && (
+            <Input
+              label="Proposed Override Amount (₹)"
+              type="number"
+              value={modifyModal.amount}
+              onChange={(e) => setModifyModal(prev => ({ ...prev, amount: e.target.value }))}
+              required
+            />
+          )}
           <Input
             label="Modification Reason (Mandatory)"
             value={modifyModal.modificationReason}

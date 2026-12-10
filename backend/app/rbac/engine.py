@@ -87,6 +87,12 @@ async def authorize(user: dict, permission_code: str, resource_context: Dict[str
                     continue
                 return None
             elif scope == "TEAM":
+                # Collection endpoints may supply this value only through a
+                # trusted server-side resource context provider. The endpoint
+                # must still apply its own team query filter after authorization.
+                context_manager_id = rc.get("managerId")
+                if context_manager_id in (user.get("employeeId"), user.get("empId")):
+                    return None
                 # TEAM scope needs the internal employeeId to query histories
                 target_employee_id = rc.get("employeeId")
                 

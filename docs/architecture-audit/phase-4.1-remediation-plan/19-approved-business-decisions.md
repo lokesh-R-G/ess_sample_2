@@ -1,0 +1,25 @@
+# Phase 4.1 Approved Business Decisions
+
+Status: approved for planning. This document consolidates D-01 through D-11 exactly as implementation constraints. It is not approval to modify application code.
+
+| ID | Decision | Acceptance rule | Open prerequisite (not a reversal of approval) |
+|---|---|---|---|
+| D-01 | Expense date remains the accounting date; payroll period derives from final Accounts approval timestamp and configured cutoff. Never reopen prior periods. | Persist both expense date and final approval time; cycle is selected from approval time. | Identify configured Accounts cutoff field with Payroll/Finance. |
+| D-02 | Late approval rolls to next eligible cycle. No hardcoded cutoff or system-date substitute. | No eligible cycle means claim stays `PAYROLL_ELIGIBLE`, unassigned, traceable for review. | Confirm cutoff mapping and operational handling of no eligible cycle. |
+| D-03 | Liability company is from employment history on expense date, using permanent `employeeId`; never transfer liability to current company. | Missing or overlapping history fails closed; no current employee company fallback. | Determine whether payroll can pay historical-company liabilities for former/transferred employees. If not, submit a separate payment-workflow proposal. |
+| D-04 | Missing/invalid `approvedAmount` is excluded and flagged; never fall back to requested/calculated amount, zero, or automatic backfill. Explicit zero must be distinguishable from absent. | Final approval provenance and amount validity must be checked before eligibility. | Finance confirms whether explicit zero is a valid approval. |
+| D-05 | Accounts input changes and amount overrides are separate operations; preserve original inputs/calculation, recalculate through the actual policy when inputs change, preserve override proposal separately with reason/actor/time, then require Manager reapproval and final Accounts review. Later input changes invalidate prior override. | Each financial change increments revision; Manager and Accounts approve that exact revision. | For combined input+override request, process inputs and recalculation first, then bind override to resulting revision. |
+| D-06 | Modification after draft inclusion is permitted only while run is mutable; preserve old snapshot, invalidate its active inclusion, mark recalculation through current payroll lifecycle, and require complete reapproval before re-inclusion. Finalized payroll is immutable. | Finalization rejects stale claim revisions. | Use existing run review/recalculation lifecycle where possible; do not invent statuses. |
+| D-07 | Only actual payment confirmation settles a reimbursement. Eligibility, assignment, inclusion, finalization, publication and export are distinct non-settlement stages. | Never infer successful payment from payslip or bank-file generation. | Existing payment confirmation evidence was not found; separate integration decision required. |
+| D-08 | Ordinary operations cannot mutate, reject, reopen, recalculate or reassign finalized payroll/reimbursement snapshots. | Final records and payslips remain unchanged and traceable. | No correction process was verified; any correction workflow requires separate approval. |
+| D-09 | `claimId` is canonical business identity; `_id` is internal; legacy `id` remains compatible. Conflicts fail closed. Do not pick an arbitrary match or rewrite historical identity. | All reads/actions resolve exactly one record; collision inventory before any index proposal. | Data owner approves manual resolution for existing collisions before unique index consideration. |
+| D-10 | Approved amount has two decimal places, Decimal-compatible arithmetic and consistent lineage through payroll/payslip/reporting. No change to salary, PF/ESI or whole-rupee rules. | Intermediate precision is preserved; rounding occurs at approved boundary. | Proposed `ROUND_HALF_UP` to 0.01 needs Finance confirmation before implementation. |
+| D-11 | Reuse existing attachment routes/storage/repository/auth patterns. Inventory all routes and callers. If absent, report separate proposal; do not add new storage architecture or remove UI capability. | Existing references remain intact; test access by SELF/TEAM/COMPANY scope. | Confirm registered route inventory; frontend callers exist but reimbursement handlers were not found in the inspected router. |
+
+## Required invariants
+
+- Existing seven role/scope assignments remain unchanged: Super Admin, Admin, HR, Accounts MD (GLOBAL); Accounts (COMPANY); Manager (TEAM); Employee (SELF). Permission and data scope are both required.
+- Do not add reimbursement statuses. Existing payroll lifecycle states can be used where their current semantics fit.
+- Preserve V1 and V2 implementations and callers.
+- Use isolated databases for mutation/concurrency tests; configured `essl_production` is read-only. Do not alter `.env`, install Redis, trigger eSSL synchronization, or start Phase 5.
+- This plan authorizes documentation only. Wait for explicit approval before application-business-logic changes.

@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from typing import Optional, List, Dict, Any
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import BaseModel
@@ -38,6 +39,7 @@ class PayrollCalculationInput(BaseModel):
     roundOffMethod: str = "Nearest Rupee"
     # Additional context
     reimbursementRecords: List[Dict[str, Any]] = []
+    reimbursementReviewIssues: List[Dict[str, Any]] = []
     manualEarningRecords: List[Dict[str, Any]] = []
     manualDeductionRecords: List[Dict[str, Any]] = []
     leaveBalances: List[Dict[str, Any]] = []
@@ -59,6 +61,7 @@ class PayrollInputBuilder:
         start_date: datetime,
         end_date: datetime,
         cycle_id: Optional[str] = None,
+        company_id: Optional[str] = None,
         # Preview overrides:
         ui_statutory_decisions: Optional[StatutoryDecisions] = None,
         ui_components: Optional[List[Dict[str, Any]]] = None
@@ -179,17 +182,44 @@ class PayrollInputBuilder:
 
         # 5. Resolve Manual Additions/Deductions
         reimbursements = []
+        reimbursement_review_issues = []
         manual_earnings = []
         manual_deductions = []
         if ui_components is None:
             reimbursements_cursor = self.db.reimbursement_claims.find({
                 "employeeId": employee_id,
-                "status": "PAYROLL_ELIGIBLE",
+                "status": {"$in": ["PAYROLL_ELIGIBLE", "PAYROLL_INCLUDED"]},
                 "deletedAt": None
             })
             raw_reimb = [doc async for doc in reimbursements_cursor]
             for rr in raw_reimb:
-                rr["_id"] = str(rr["_id"])
+                claim_id = rr.get("claimId") or rr.get("id")
+                revision = rr.get("revision", 0)
+                issue = None
+                if not cycle_id:
+                    issue = "PAYROLL_CYCLE_REQUIRED"
+                elif rr.get("payrollCycleId") != cycle_id:
+                    issue = "UNASSIGNED_OR_DIFFERENT_PAYROLL_CYCLE"
+                elif not company_id:
+                    issue = "PAYROLL_COMPANY_CONTEXT_REQUIRED"
+                elif (rr.get("companyIdAtExpense") or rr.get("companyId")) != company_id:
+                    issue = "HISTORICAL_COMPANY_MISMATCH"
+                elif rr.get("managerApprovedRevision") != revision or rr.get("accountsApprovedRevision") != revision:
+                    issue = "APPROVAL_REVISION_MISMATCH"
+                elif rr.get("status") == "PAYROLL_ELIGIBLE" and rr.get("payrollInclusionActive") is True:
+                    issue = "INCLUSION_STATE_CONFLICT"
+                elif rr.get("status") == "PAYROLL_INCLUDED" and rr.get("payrollInclusionActive") is False:
+                    issue = "INCLUSION_ALREADY_INVALIDATED"
+                try:
+                    approved_amount = Decimal(str(rr.get("approvedAmount")))
+                except (InvalidOperation, ValueError):
+                    approved_amount = None
+                if issue is None and (approved_amount is None or not approved_amount.is_finite() or approved_amount <= 0):
+                    issue = "MISSING_INVALID_OR_ZERO_APPROVED_AMOUNT"
+                if issue:
+                    reimbursement_review_issues.append({"claimId": claim_id, "reason": issue})
+                    continue
+                rr["approvedAmount"] = float(approved_amount)
                 reimbursements.append(rr)
             
             # Fetch all active manual SalaryComponents
@@ -277,10 +307,11 @@ class PayrollInputBuilder:
             pfRule=pf_rule,
             esiRule=esi_rule,
             ptSlabs=pt_slabs,
-            reimbursementsTotal=sum(r.get("calculatedAmount", 0.0) for r in reimbursements),
+            reimbursementsTotal=float(sum((Decimal(str(r["approvedAmount"])) for r in reimbursements), Decimal("0"))),
             manualEarningsTotal=sum(e.get("amount", 0.0) for e in manual_earnings),
             manualDeductionsTotal=sum(d.get("amount", 0.0) for d in manual_deductions),
             reimbursementRecords=reimbursements,
+            reimbursementReviewIssues=reimbursement_review_issues,
             manualEarningRecords=manual_earnings,
             manualDeductionRecords=manual_deductions,
             leaveBalances=leave_balances,
